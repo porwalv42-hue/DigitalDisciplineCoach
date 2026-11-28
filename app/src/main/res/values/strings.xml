@@ -16,7 +16,7 @@
     <string name="splash_tagline">One steady day at a time</string>
     <string name="splash_subtitle">Calm focus • Positive habits • Self-respect</string>
 
-    <!-- Home Screen Skeleton -->
+    <!-- Home Screen -->
     <string name="home_greeting_morning">Good morning</string>
     <string name="home_greeting_afternoon">Good afternoon</string>
     <string name="home_greeting_evening">Good evening</string>
@@ -61,9 +61,9 @@
     <string name="home_card_privacy_subtitle">All quotes, streaks, and settings stay strictly on your device.</string>
     <string name="home_action_open_settings">Manage Appearance &amp; Settings</string>
 
-    <!-- Settings Screen Skeleton -->
+    <!-- Settings Screen -->
     <string name="settings_title">Settings</string>
-    <string name="settings_subtitle">Personalize your calm workspace and review upcoming safeguards.</string>
+    <string name="settings_subtitle">Personalize your calm workspace and manage active on-device safeguards.</string>
 
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_theme_title">App Theme</string>
