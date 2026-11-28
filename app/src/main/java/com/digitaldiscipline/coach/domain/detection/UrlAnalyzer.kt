@@ -53,7 +53,9 @@ object UrlAnalyzer {
     private val TOKEN_SPLIT_REGEX: Regex = Regex("[^a-z0-9]+")
 
     fun analyze(rawInput: String): UrlAnalysisResult {
-        val trimmed = rawInput.trim()
+        val trimmed = rawInput
+            .filterNot { Character.getType(it) == Character.FORMAT.toInt() }
+            .trim()
         if (trimmed.isEmpty() || trimmed.contains('\n') || trimmed.contains('\r')) {
             return UrlAnalysisResult.INVALID
         }

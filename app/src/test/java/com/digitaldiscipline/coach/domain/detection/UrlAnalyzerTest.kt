@@ -32,6 +32,15 @@ class UrlAnalyzerTest {
     }
 
     @Test
+    fun `ignores invisible formatting characters in browser address bar inputs`() {
+        val result = UrlAnalyzer.analyze("\u200Emanporn.xxx")
+
+        assertTrue(result.isValidCandidate)
+        assertEquals("manporn.xxx", result.normalizedHost)
+        assertEquals("manporn.xxx", result.registeredDomain)
+    }
+
+    @Test
     fun `handles multi-part public suffixes like co uk cleanly`() {
         val result = UrlAnalyzer.analyze("https://news.example.co.uk/health")
 

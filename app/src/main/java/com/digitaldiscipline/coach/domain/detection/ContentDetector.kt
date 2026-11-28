@@ -131,6 +131,7 @@ class UrlKeywordDetector(
                 analysis = analysis,
                 pageTitleHint = candidate.pageTitleHint,
                 config = config,
+                pageUrl = candidate.rawUrlOrHost,
             )
         ) {
             is BlacklistMatchResult.BlockedByKeyword -> DetectionSignal(

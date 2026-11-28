@@ -79,6 +79,7 @@ object DomainBlacklistMatcher {
         analysis: UrlAnalysisResult,
         pageTitleHint: String?,
         config: DomainBlacklistConfig,
+        pageUrl: String? = null,
     ): BlacklistMatchResult {
         if (!analysis.isValidCandidate) return BlacklistMatchResult.NotMatched
 
@@ -90,7 +91,14 @@ object DomainBlacklistMatcher {
             addAll(analysis.allContentTokens)
             addAll(UrlAnalyzer.tokenize(pageTitleHint))
         }
-        val matched = candidateTokens.intersect(config.normalizedKeywords)
+
+        var matched = candidateTokens.intersect(config.normalizedKeywords)
+        for (token in config.normalizedKeywords) {
+            if (pageUrl?.contains(token) == true) {
+                matched += token
+                break
+            }
+        }
         return if (matched.isNotEmpty()) {
             BlacklistMatchResult.BlockedByKeyword(matched)
         } else {
