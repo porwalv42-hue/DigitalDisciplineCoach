@@ -2,13 +2,13 @@
 
 ## Project Stage
 
-Prompt 02 Completed — Core Navigation and Theme
+Prompt 03 Completed — Data Layer and Persistence
 
 ---
 
 ## Overall Progress
 
-2 / 10 Sequential Prompts Completed
+3 / 10 Sequential Prompts Completed
 
 ---
 
@@ -30,15 +30,27 @@ Prompt 02 Completed — Core Navigation and Theme
 
 - **Prompt 02 — Core Navigation and Theme**:
   - Custom Material 3 App Theme (`DigitalDisciplineCoachTheme`) with calm, nature-inspired **Light Theme** (*Alpine Dawn*) and **Dark Theme** (*Quiet Forest Night*) color schemes, extended tokens (`CoachExtendedColors`), typography (`CoachTypography`, editorial serif `CoachQuoteTextStyle`), shapes (`CoachShapes`), and spacing (`CoachSpacing`)
-  - Interactive `ThemeMode` switcher (`SYSTEM`, `LIGHT`, `DARK`) with configuration-change preservation (`rememberSaveable`) and dynamic edge-to-edge status/navigation bar contrast synchronization in `MainActivity`
+  - Interactive `ThemeMode` switcher (`SYSTEM`, `LIGHT`, `DARK`) and dynamic edge-to-edge status/navigation bar contrast synchronization in `MainActivity`
   - Android 12+ cold-start splash screen integration (`androidx.core:core-splashscreen:1.2.0`, `Theme.DigitalDisciplineCoach.Starting`) seamlessly transitioning into the full-bleed Compose `SplashScreen`
   - Navigation Compose architecture (`AppDestination`, `TopLevelDestination`, `NavigationPolicy`, `CoachAppShell`, `AppNavHost`) with one-way Splash back-stack pop (`inclusive = true`), top-level state-preserving tab navigation, and calm cross-fade transitions
-  - **Splash Screen**: Full-bleed mountain dawn gradient, layered vector `MountainBackdrop` Canvas, sunrise crest, calm animated entrance, and `SplashViewModel`
-  - **Home Screen Skeleton**: Local-clock greeting hero banner (`HomeViewModel` + `ClockProvider` + `LifecycleResumeEffect`), Daily Reflection card placeholder (Prompt 04), Current/Longest Streak metric card skeletons (Prompt 05), local-privacy overview, and Settings shortcut
-  - **Settings Screen Skeleton**: Live Light/Dark/System theme switcher, upcoming Protection & Guardrails rows (Prompts 06–08), On-Device Privacy reassurance, and live About/SDK metadata via `GetAppBuildInfoUseCase`
-  - Lightweight 24dp XML vector drawables (`ic_*.xml`) replacing deprecated `material-icons-core`
+  - **Splash Screen**, **Home Screen Skeleton**, and **Settings Screen Skeleton** backed by ViewModels and custom 24dp XML vector drawables (`ic_*.xml`)
   - Unit tests covering `resolveDarkTheme`, `NavigationPolicy`, `SplashViewModel`, `HomeViewModel`, and `SettingsViewModel`
   - UI design system documentation created at `docs/ui_design.md`
+
+- **Prompt 03 — Data Layer and Persistence**:
+  - Pure Kotlin domain models & repository contracts (zero Android/Room/DataStore imports in `domain/`):
+    - `QuoteCategory`, `Quote`, `QuoteRepository`
+    - `StreakData`, `StreakRepository`
+    - `ProtectionStatus`, `DisableHistoryRecord`, `ProtectionRepository`
+    - `DetectionSource`, `DetectedContentEvent`, `DetectedEventRepository`
+    - `AppThemePreference`, `UserPreferences`, `UserPreferencesRepository`
+  - Local-only Room database (`DigitalDisciplineDatabase`, schema v1, `exportSchema = true`, non-destructive migration policy) with `CoachTypeConverters`, 5 `@Entity` tables (`quotes`, `streak_state`, `protection_state`, `disable_history`, `detected_content_events`), and 5 `@Dao` interfaces (`QuoteDao`, `StreakDao`, `ProtectionStateDao`, `DisableHistoryDao`, `DetectedContentEventDao`)
+  - Preferences DataStore wrapper (`UserPreferencesDataSource`) with `IOException` recovery, safe enum parsing, bounded detection-event retention days (`1..90`, default `30`), and `clearAll()` support
+  - Privacy-by-design `DomainSanitizer` guaranteeing full browsing URLs, credentials, paths, query parameters, and fragments are stripped to normalized hostnames before any local event write
+  - 5 Repository implementations (`QuoteRepositoryImpl`, `StreakRepositoryImpl`, `ProtectionRepositoryImpl` with Room + DataStore protection-flag synchronization, `DetectedEventRepositoryImpl`, `UserPreferencesRepositoryImpl`) bound via Hilt (`DatabaseModule`, `RepositoryModule`)
+  - Persisted Light/Dark/System theme wiring via `MainViewModel` (`SharingStarted.Eagerly`) and `MainActivity` (`splashScreen.setKeepOnScreenCondition`) eliminating cold-start theme flicker and persisting theme selection across app restarts
+  - JVM unit tests (`CoachTypeConvertersTest`, `DomainSanitizerTest`, `PersistenceMappersTest`, `UserPreferencesDataSourceTest`, `PersistenceRepositoriesTest`, `MainViewModelTest`) and Room in-memory instrumented test (`DigitalDisciplineDatabaseTest`)
+  - Data model, privacy guarantees, and explicit retention & deletion policies documented in `docs/data_model.md`
 
 ---
 
@@ -48,16 +60,17 @@ Prompt 02 Completed — Core Navigation and Theme
 - **Packages under `com.digitaldiscipline.coach`**:
   - `core.common` (`AppDispatchers`, `AppResult`)
   - `core.time` (`ClockProvider`, `SystemClockProvider`)
-  - `domain.model` (`AppBuildInfo`)
-  - `domain.repository` (`AppInfoRepository`)
+  - `domain.model` (`AppBuildInfo`, `QuoteCategory`, `Quote`, `StreakData`, `ProtectionStatus`, `DisableHistoryRecord`, `DetectionSource`, `DetectedContentEvent`, `AppThemePreference`, `UserPreferences`)
+  - `domain.repository` (`AppInfoRepository`, `QuoteRepository`, `StreakRepository`, `ProtectionRepository`, `DetectedEventRepository`, `UserPreferencesRepository`)
   - `domain.usecase` (`UseCase`, `GetAppBuildInfoUseCase`)
-  - `data.local.db` (`DatabaseConfig`)
-  - `data.local.preferences` (`PreferencesConfig`)
-  - `data.mapper` (`Mapper`)
-  - `data.repository` (`AppInfoRepositoryImpl`)
+  - `data.local.db` (`DatabaseConfig`, `DigitalDisciplineDatabase`, `converter.CoachTypeConverters`, `entity.*`, `dao.*`)
+  - `data.local.preferences` (`PreferencesConfig`, `UserPreferencesDataSource`)
+  - `data.local.privacy` (`DomainSanitizer`)
+  - `data.mapper` (`Mapper`, `PersistenceMappers`)
+  - `data.repository` (`AppInfoRepositoryImpl`, `QuoteRepositoryImpl`, `StreakRepositoryImpl`, `ProtectionRepositoryImpl`, `DetectedEventRepositoryImpl`, `UserPreferencesRepositoryImpl`)
   - `di` (`CoroutineModule`, `TimeModule`, `DataStoreModule`, `DatabaseModule`, `WorkManagerModule`, `RepositoryModule`)
   - `worker` (`WorkNames`, `WorkScheduler`, `DefaultWorkScheduler`)
-  - `presentation` (`MainActivity`)
+  - `presentation` (`MainActivity`, `MainViewModel`)
   - `presentation.common` (`UiState`, `UiIntent`, `UiEvent`)
   - `presentation.theme` (`ThemeMode`, `Color`, `Type`, `Shape`, `Theme`)
   - `presentation.components` (`MountainBackdrop`, `CoachComponents`)
@@ -66,7 +79,7 @@ Prompt 02 Completed — Core Navigation and Theme
   - `presentation.feature.splash` (`SplashViewModel`, `SplashScreen`)
   - `presentation.feature.home` (`HomeViewModel`, `HomeScreen`)
   - `presentation.feature.settings` (`SettingsViewModel`, `SettingsScreen`)
-- **Detailed design**: See `docs/architecture.md` and `docs/ui_design.md`
+- **Detailed design**: See `docs/architecture.md`, `docs/ui_design.md`, and `docs/data_model.md`
 
 ---
 
@@ -83,19 +96,21 @@ Prompt 02 Completed — Core Navigation and Theme
 - `docs/current_status.md`
 - `docs/architecture.md`
 - `docs/ui_design.md`
+- `docs/data_model.md`
 
 ---
 
 ## Build Status
 
-**Pending local Gradle verification** (Static verification passed; Gradle compile not executed in sandbox)
+**Pending local Gradle verification for Prompt 03** (Prompts 01–02 verified building an APK on `master` at commit `42ba674`; Prompt 03 static verification passed, Gradle compile not executed in sandbox)
 
 - **Why Gradle was not executed here**: The sandbox container has no installed JDK or Android SDK and blocks outbound access to `services.gradle.org`, `dl.google.com`, and Maven Central.
-- **Static checks completed (Prompts 01 & 02)**:
-  - Verified `gradle/wrapper/gradle-wrapper.jar` ZIP/JAR integrity and `GradleWrapperMain` entry, plus `bash -n gradlew`.
-  - Validated TOML syntax and alias mappings in `gradle/libs.versions.toml` against `build.gradle.kts` and `app/build.gradle.kts`.
-  - Validated all XML resources (`AndroidManifest.xml`, `strings.xml`, `colors.xml`, `themes.xml`, `backup_rules.xml`, `data_extraction_rules.xml`, adaptive icons, and vector drawables) and all `@string`, `@color`, `@style`, `@drawable`, `@mipmap`, `@xml` references.
-  - Verified Kotlin package declarations, cross-file imports, `R.string.*` / `R.drawable.*` references, Hilt bindings, Clean Architecture domain purity, and Material 3 `1.4.0` / `compileSdk = 36` API compatibility.
+- **Static checks completed (Prompts 01, 02, and 03)**:
+  - Validated all Room `@Entity`, `@ColumnInfo`, `@Index`, `@TypeConverter`, `@Dao` SQL table/column/parameter bindings, and `@Database` declarations for Room `2.8.5` + KSP2 compatibility.
+  - Verified Clean Architecture purity: zero `android.*`, `androidx.*`, Room, or DataStore imports inside `domain/`.
+  - Verified Hilt `@Provides` / `@Binds` completeness across `DatabaseModule`, `DataStoreModule`, `RepositoryModule`, and `MainViewModel`.
+  - Verified privacy invariants: no `INTERNET` permission, no analytics/cloud SDKs, `allowBackup="false"`, API 31+ extraction exclusions, and `DomainSanitizer` URL stripping on write.
+  - Verified Kotlin package declarations, imports, XML resources, and `git status -u` parity against `docs/current_status.md`.
 - **Command to verify locally on a machine with JDK 17+ and Android SDK 36**:
   ```bash
   ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
@@ -109,7 +124,7 @@ Prompt 02 Completed — Core Navigation and Theme
 |----------|----------|
 | 01 | Completed |
 | 02 | Completed |
-| 03 | Pending |
+| 03 | Completed |
 | 04 | Pending |
 | 05 | Pending |
 | 06 | Pending |
@@ -122,9 +137,8 @@ Prompt 02 Completed — Core Navigation and Theme
 
 ## Known Issues
 
-- **Sandbox build verification gap**: Local `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` must be run on a workstation or CI runner with JDK 17+, Android SDK Platform 36, Build-Tools 36.0.0, and Maven repository access to confirm end-to-end compilation, KSP generation, and unit test execution.
-- **Theme preference persistence deferred to Prompt 03**: `ThemeMode` selection currently survives configuration changes via `rememberSaveable` in `MainActivity`; persistence across app restarts will be wired to Preferences DataStore in Prompt 03.
-- **Room `@Database` deferred to Prompt 03**: Room Gradle plugin, KSP compiler, dependencies, `app/schemas/` directory, and `DatabaseModule` foundation are configured; `@Database`, entities, and DAOs will be implemented in Prompt 03.
+- **Sandbox build verification gap**: Local `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` (and `./gradlew :app:connectedDebugAndroidTest` on an Android 12–16 emulator/device) must be run on a workstation or CI runner with JDK 17+ and Android SDK 36 to confirm Room KSP code generation, Hilt graph validation, and test execution.
+- **Room exported schema JSON**: Because KSP cannot run inside the sandbox, `app/schemas/com.digitaldiscipline.coach.data.local.db.DigitalDisciplineDatabase/1.json` will be automatically generated by the Room Gradle plugin on the next local Gradle build and can be committed alongside schema version 1.
 
 ---
 
@@ -136,12 +150,12 @@ Prompt 02 Completed — Core Navigation and Theme
 - Minimum SDK: Android 12 (API 31).
 - Target SDK: Android 16 (API 36).
 - Compile SDK: Android 16 (API 36).
-- AGP `8.13.2` + Gradle `8.14.3` + Kotlin `2.3.21` + KSP `2.3.12` + Hilt `2.58` + AndroidX Hilt `1.3.0` + Compose BOM `2026.06.01` (Material 3 `1.4.0`) + `core-splashscreen:1.2.0` + Room `2.8.5` + DataStore `1.2.1` + WorkManager `2.11.2` chosen as a mutually compatible `compileSdk = 36` toolchain.
-- Custom vector drawables (`res/drawable/ic_*.xml`) are used instead of the deprecated `androidx.compose.material:material-icons-core` artifact (which Material 3 `1.4.0` no longer includes transitively).
-- `dynamicColor` defaults to `false` to preserve the calm Alpine Dawn / Quiet Forest brand identity across devices.
+- AGP `8.13.2` + Gradle `8.14.3` + Kotlin `2.3.21` + KSP `2.3.12` + Hilt `2.58` + AndroidX Hilt `1.3.0` + Compose BOM `2026.06.01` (Material 3 `1.4.0`) + `core-splashscreen:1.2.0` + Room `2.8.5` + DataStore `1.2.1` + WorkManager `2.11.2` preserved unchanged from verified APK build `42ba674`.
+- `domain` uses pure `AppThemePreference` mapped to `presentation.theme.ThemeMode` in `MainViewModel` to maintain strict inward Clean Architecture dependency rules without breaking Prompt 02 UI contracts.
+- Room database uses non-destructive migrations (`fallbackToDestructiveMigration` intentionally omitted) so user streaks and protection records survive upgrades.
+- Detected-content events retain only normalized hostnames (never raw URLs/queries) for a bounded local window (default 30 days, configurable `1..90` days) and never reset user streaks.
 - No backend, no cloud sync, no analytics; all data remains strictly local on-device (`allowBackup="false"` and explicit API 31+ extraction exclusions).
-- Adult-content detection initially based on local methods; future AI classification may be added later.
-- All documentation markdown files live under `docs/` (`docs/architecture.md`, `docs/ui_design.md`, `docs/current_status.md`, etc.).
+- All documentation markdown files live under `docs/` (`docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/current_status.md`, etc.).
 
 ---
 
@@ -252,6 +266,61 @@ Prompt 02 Completed — Core Navigation and Theme
 
 ---
 
+## Created Files (Prompt 03)
+
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/QuoteCategory.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/Quote.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/StreakData.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/ProtectionStatus.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/DisableHistoryRecord.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/DetectedContentEvent.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/UserPreferences.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/QuoteRepository.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/StreakRepository.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/ProtectionRepository.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/DetectedEventRepository.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/UserPreferencesRepository.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/converter/CoachTypeConverters.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/entity/QuoteEntity.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/entity/StreakEntity.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/entity/ProtectionStateEntity.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/entity/DisableHistoryEntity.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/entity/DetectedContentEventEntity.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/dao/QuoteDao.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/dao/StreakDao.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/dao/ProtectionStateDao.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/dao/DisableHistoryDao.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/dao/DetectedContentEventDao.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/DigitalDisciplineDatabase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/preferences/UserPreferencesDataSource.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/privacy/DomainSanitizer.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/mapper/PersistenceMappers.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/repository/QuoteRepositoryImpl.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/repository/StreakRepositoryImpl.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/repository/ProtectionRepositoryImpl.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/repository/DetectedEventRepositoryImpl.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/repository/UserPreferencesRepositoryImpl.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/MainViewModel.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/data/local/db/converter/CoachTypeConvertersTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/data/local/privacy/DomainSanitizerTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/data/mapper/PersistenceMappersTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/data/local/preferences/UserPreferencesDataSourceTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/data/repository/PersistenceRepositoriesTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/MainViewModelTest.kt`
+- `app/src/androidTest/java/com/digitaldiscipline/coach/data/local/db/DigitalDisciplineDatabaseTest.kt`
+- `docs/data_model.md`
+
+---
+
+## Modified Files (Prompt 03)
+
+- `app/src/main/java/com/digitaldiscipline/coach/di/DatabaseModule.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/di/RepositoryModule.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/MainActivity.kt`
+- `docs/current_status.md`
+
+---
+
 ## Next Prompt
 
-Prompt 03
+Prompt 04

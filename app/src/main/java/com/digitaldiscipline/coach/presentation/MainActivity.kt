@@ -6,36 +6,38 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.digitaldiscipline.coach.presentation.navigation.CoachAppShell
 import com.digitaldiscipline.coach.presentation.theme.DigitalDisciplineCoachTheme
-import com.digitaldiscipline.coach.presentation.theme.ThemeMode
 import com.digitaldiscipline.coach.presentation.theme.resolveDarkTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Single-activity host for Jetpack Compose UI.
  *
- * Installs the Android 12+ platform splash screen to prevent cold-start flashes,
- * synchronizes edge-to-edge system bar icon contrast with the active Light/Dark
- * theme, and hosts [CoachAppShell].
+ * Installs the Android 12+ platform splash screen until initial DataStore theme
+ * preferences load (preventing cold-start Light/Dark flicker), synchronizes
+ * edge-to-edge system bar icon contrast with the active theme, and hosts [CoachAppShell].
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    private val mainViewModel: MainViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splashScreen.setKeepOnScreenCondition { !mainViewModel.uiState.value.isLoaded }
         enableEdgeToEdge()
 
         setContent {
-            var themeMode by rememberSaveable { mutableStateOf(ThemeMode.SYSTEM) }
+            val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
+            val themeMode = mainUiState.themeMode
             val darkTheme = resolveDarkTheme(
                 themeMode = themeMode,
                 systemInDarkTheme = isSystemInDarkTheme(),
@@ -58,7 +60,7 @@ class MainActivity : ComponentActivity() {
             DigitalDisciplineCoachTheme(themeMode = themeMode) {
                 CoachAppShell(
                     themeMode = themeMode,
-                    onThemeModeSelected = { selectedMode -> themeMode = selectedMode },
+                    onThemeModeSelected = mainViewModel::onThemeModeSelected,
                 )
             }
         }
