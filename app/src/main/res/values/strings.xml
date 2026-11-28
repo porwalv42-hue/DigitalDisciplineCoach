@@ -1,8 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Digital Discipline Coach</string>
+
+    <!-- Prompt 01 Foundation strings (preserved) -->
     <string name="foundation_title">Digital Discipline Coach</string>
     <string name="foundation_subtitle">Steady focus, calm mind, daily discipline.</string>
     <string name="foundation_status_ready">Project foundation initialized</string>
     <string name="foundation_sdk_summary">SDK %1$d (min %2$d, target %3$d) • v%4$s</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_tagline">One steady day at a time</string>
+    <string name="splash_subtitle">Calm focus • Positive habits • Self-respect</string>
+
+    <!-- Home Screen Skeleton -->
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_hero_headline">Choose clarity and calm today</string>
+    <string name="home_hero_subtitle">Small, consistent choices build lasting peace of mind.</string>
+    <string name="home_protection_pill_ready">Protection foundation ready</string>
+
+    <string name="home_section_reflection">Daily Reflection</string>
+    <string name="home_reflection_placeholder_quote">Discipline is choosing what you want most over what you want right now.</string>
+    <string name="home_reflection_placeholder_category">Self Respect • Preview</string>
+
+    <string name="home_section_consistency">Consistency</string>
+    <string name="home_streak_current_label">Current Streak</string>
+    <string name="home_streak_longest_label">Longest Streak</string>
+    <string name="home_streak_placeholder_value">--</string>
+    <string name="home_streak_days_unit">days</string>
+    <string name="home_streak_helper_note">Every steady day counts forward. Streak tracking connects in upcoming modules.</string>
+
+    <string name="home_section_overview">Your Space</string>
+    <string name="home_card_protection_title">Protection Dashboard</string>
+    <string name="home_card_protection_subtitle">Device safeguards and calm blocking interventions will appear here.</string>
+    <string name="home_card_privacy_title">Private by Design</string>
+    <string name="home_card_privacy_subtitle">All quotes, streaks, and settings stay strictly on your device.</string>
+    <string name="home_action_open_settings">Manage Appearance &amp; Settings</string>
+
+    <!-- Settings Screen Skeleton -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Personalize your calm workspace and review upcoming safeguards.</string>
+
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_title">App Theme</string>
+    <string name="settings_theme_subtitle">Switch smoothly between sunlit light and quiet forest dark themes.</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_section_protection">Protection &amp; Guardrails</string>
+    <string name="settings_protection_status_title">Protection Controls</string>
+    <string name="settings_protection_status_subtitle">Enable device safeguards and monitor permissions (upcoming).</string>
+    <string name="settings_disable_window_title">Intentional Disable Window</string>
+    <string name="settings_disable_window_subtitle">Wednesdays, 10:00 – 16:00 local time (upcoming).</string>
+    <string name="settings_detection_title">Content Detection</string>
+    <string name="settings_detection_subtitle">Local domain matching and calm full-screen interventions (upcoming).</string>
+
+    <string name="settings_section_privacy">Privacy &amp; Local Storage</string>
+    <string name="settings_privacy_local_title">On-Device Only</string>
+    <string name="settings_privacy_local_subtitle">No cloud sync, no analytics, and no browsing history leaves your phone.</string>
+
+    <string name="settings_section_about">About</string>
+    <string name="settings_about_version_title">Version</string>
+    <string name="settings_about_version_value">v%1$s (build %2$d)</string>
+    <string name="settings_about_sdk_title">Android Compatibility</string>
+    <string name="settings_about_sdk_value">Android 12+ (min SDK %1$d • target SDK %2$d)</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_app_emblem">Digital Discipline Coach mountain and sunrise emblem</string>
+    <string name="cd_protection_icon">Protection status</string>
+    <string name="cd_streak_icon">Daily consistency</string>
+    <string name="cd_quote_icon">Daily reflection</string>
+    <string name="cd_privacy_icon">On-device privacy</string>
+    <string name="cd_appearance_icon">Appearance settings</string>
+    <string name="cd_navigate_forward">Open</string>
 </resources>
