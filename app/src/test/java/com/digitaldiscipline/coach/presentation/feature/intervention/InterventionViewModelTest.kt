@@ -145,7 +145,7 @@ class InterventionViewModelTest {
         override fun observePreferences(): Flow<UserPreferences> = flow
         override suspend fun getPreferences(): UserPreferences = flow.value
         override suspend fun setThemePreference(themePreference: AppThemePreference) {}
-        override suspend fun setProtectionEnabled(enabled: Boolean, timestampEpochMillis: Long) {}
+        override suspend fun setProtectionEnabledFlag(enabled: Boolean, timestampEpochMillis: Long) {}
         override suspend fun setOnboardingCompleted(completed: Boolean) {}
         override suspend fun setDetectionEventRetentionDays(days: Int) {}
         override suspend fun clearAllPreferences() {}
