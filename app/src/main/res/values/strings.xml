@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Digital Discipline Coach</string>
+    <string name="foundation_title">Digital Discipline Coach</string>
+    <string name="foundation_subtitle">Steady focus, calm mind, daily discipline.</string>
+    <string name="foundation_status_ready">Project foundation initialized</string>
+    <string name="foundation_sdk_summary">SDK %1$d (min %2$d, target %3$d) • v%4$s</string>
+</resources>
