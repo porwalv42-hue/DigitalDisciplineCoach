@@ -2,13 +2,13 @@
 
 ## Project Stage
 
-Prompt 07 Completed — Disable Window and Motivational Flow
+Prompt 09 Completed — Full Screen Intervention Experience
 
 ---
 
 ## Overall Progress
 
-7 / 10 Sequential Prompts Completed
+9 / 10 Sequential Prompts Completed
 
 ---
 
@@ -97,6 +97,36 @@ Prompt 07 Completed — Disable Window and Motivational Flow
   - Unit tests (`DisableWindowEvaluatorTest`, `CompleteProtectionDisableUseCaseTest`, `DisableFlowViewModelTest`, updated `ProtectionViewModelTest`, `SettingsViewModelTest`, `NavigationPolicyTest`)
   - Disable window configuration guide and 3-step workflow documented in `docs/disable_flow.md`
 
+- **Prompt 08 — Adult Content Detection Layer**:
+  - Modular, extensible, future-AI-ready pure-Kotlin domain detection engine (`domain/detection/`):
+    - `DetectionModels.kt` (`UrlAnalysisResult`, `DetectionCandidate`, `DetectionSignal`, `DetectionDecision`, `BrowserProfile`)
+    - `UrlAnalyzer.kt` (normalizes hosts/bare address bars, rejects non-web schemes & plain search queries, handles multi-part public suffixes, tokenizes paths/queries)
+    - `DomainBlacklist.kt` (`DomainBlacklistConfig`, `DomainBlacklistProvider`, `DomainBlacklistMatcher` with allowlist-first precedence, strict dot-boundary subdomain matching, and word-boundary keyword tokens)
+    - `ContentDetector.kt` (pluggable `ContentDetector` strategy, future-AI `AiContentClassifier` + `NoOpAiContentClassifier`, `BlacklistDomainDetector`, `UrlKeywordDetector`, `AiClassifierContentDetector`)
+    - `BrowserRegistry.kt` (`BrowserRegistry` & `KnownBrowserRegistry` supporting 15 major Android browsers with custom profile extension support)
+    - `ContentDetectionEngine.kt` (prioritized multi-detector pipeline, allowlist guard, confidence threshold, and 5-second per-domain cooldown deduplication)
+    - `InterventionTrigger.kt` & `DetectionRuntimeInspector.kt` (clean decoupled bridge for Prompt 09's full-screen calm intervention overlay)
+  - Domain use cases: `EvaluateDetectedContentUseCase` (protection gating, sanitized-host Room logging, automatic retention pruning, streak preservation, and `InterventionTrigger` emission), `ObserveDetectionOverviewUseCase`, and `ClearDetectedEventsUseCase`
+  - Configurable local blacklist asset (`app/src/main/res/raw/domain_blacklist.json`) + pure-Kotlin `BlacklistConfigParser` + `ResourceDomainBlacklistProvider` with thread-safe runtime override hooks
+  - Android monitoring & VPN foundation (`protection/detection/`):
+    - `AccessibilityUrlExtractor` + `AccessibilityBrowserMonitor` registered on `CoachAccessibilityService` at app startup in `DigitalDisciplineApplication`
+    - `DnsPacketInspector` (pure-Kotlin RFC-1035 IPv4/UDP DNS query packet parser) + `CoachVpnService` (`BIND_VPN_SERVICE`, `exported="false"`, zero `INTERNET` permission, extensible `VpnPacketHandler`)
+    - `LocalInterventionBus` (`SharedFlow`/`StateFlow` + `InterventionListener` for Prompt 09) and `AndroidDetectionRuntimeInspector`
+  - Hilt DI wiring (`DetectionBindingsModule`, `DetectionModule`) and live **Content Detection** dashboard (`AppDestination.Detection`, `DetectionStatusViewModel`, `DetectionStatusScreen`) reachable from **Settings**
+  - Unit tests (`UrlAnalyzerTest`, `DomainBlacklistMatcherTest` validating bundled `domain_blacklist.json`, `ContentDetectionEngineTest` including custom `AiContentClassifier` pluggability, `DnsPacketInspectorTest`, `EvaluateDetectedContentUseCaseTest`, `DetectionStatusViewModelTest`, updated `NavigationPolicyTest`)
+  - Modular detection architecture & developer extension points documented in `docs/content_detection.md`
+
+- **Prompt 09 — Full Screen Intervention Experience**:
+  - Pure-Kotlin intervention domain layer (`domain/intervention/InterventionModels.kt`, `HealthyActionCatalog.kt`, `PrepareInterventionContentUseCase.kt`) preparing a fresh non-repeating motivational reflection, intact streak reassurance, and 3 calm healthy replacement suggestions without touching streak records
+  - Nature-inspired animated full-screen UI (`NatureInterventionArt.kt` with breathing rising-sun halo + alpine mountains, `InterventionScreen.kt`, `InterventionViewModel.kt`) shared seamlessly across both the system overlay and standalone full-screen Activity with zero shame/guilt/fear-based copy
+  - Android 12–16 compliant dual-layer delivery (`protection/intervention/`):
+    - `OverlayLifecycleOwner` + `InterventionOverlayManager` rendering a true full-screen `TYPE_APPLICATION_OVERLAY` Compose window immediately over active browsers when `SYSTEM_ALERT_WINDOW` is granted (capturing Back key safely and tearing down without leaks)
+    - Dedicated isolated `InterventionActivity` (`singleTask`, `excludeFromRecents="true"`, `taskAffinity=""`, `BackHandler`) as graceful fallback and on-demand preview
+    - `SessionInterruptionController` + `CoachAccessibilityService.interruptBrowsingSession()` (`GLOBAL_ACTION_BACK` + `GLOBAL_ACTION_HOME` + `CATEGORY_HOME` intent) interrupting active browsing sessions and returning cleanly to Home on close
+    - `InterventionCoordinator` wired to `LocalInterventionBus` at startup in `DigitalDisciplineApplication`, plus on-demand **Preview Calm Intervention** action in `DetectionStatusScreen`
+  - Unit tests (`HealthyActionCatalogTest`, `PrepareInterventionContentUseCaseTest`, `InterventionViewModelTest`)
+  - Visual, emotional, and Android 12–16 technical intervention architecture documented in `docs/intervention_design.md`
+
 ---
 
 ## Existing Architecture
@@ -106,32 +136,37 @@ Prompt 07 Completed — Disable Window and Motivational Flow
   - `core.common` (`AppDispatchers`, `AppResult`)
   - `core.time` (`ClockProvider`, `SystemClockProvider`)
   - `domain.model` (`AppBuildInfo`, `QuoteCategory`, `Quote`, `StreakData`, `ProtectionStatus`, `ProtectionPermissionState`, `SafeguardReadiness`, `ProtectionDashboardState`, `DisableHistoryRecord`, `DetectionSource`, `DetectedContentEvent`, `AppThemePreference`, `UserPreferences`)
+  - `domain.detection` (`DetectionModels`, `UrlAnalyzer`, `DomainBlacklist`, `ContentDetector`, `BrowserRegistry`, `ContentDetectionEngine`, `InterventionTrigger`, `DetectionRuntimeInspector`)
+  - `domain.intervention` (`InterventionModels`, `HealthyActionCatalog`)
   - `domain.protection` (`ProtectionReadinessEvaluator`, `disablewindow.DisableWindowSchedule`, `disablewindow.DisableWindowStatus`, `disablewindow.DisableTimeCondition`, `disablewindow.DisableWindowEvaluator`)
   - `domain.quotes` (`QuoteSelector`)
   - `domain.streak` (`StreakCalculator`)
   - `domain.repository` (`AppInfoRepository`, `QuoteCatalogProvider`, `QuoteRepository`, `StreakRepository`, `ProtectionRepository`, `ProtectionSystemInspector`, `DetectedEventRepository`, `UserPreferencesRepository`)
-  - `domain.usecase` (`UseCase`, `GetAppBuildInfoUseCase`, `EnsureQuotesSeededUseCase`, `GetRandomQuoteUseCase`, `ObserveQuotesUseCase`, `EvaluateDailyStreakUseCase`, `ObserveStreakUseCase`, `RecordStreakRelapseUseCase`, `ObserveProtectionStatusUseCase`, `EnableProtectionUseCase`, `SyncProtectionCapabilitiesUseCase`, `EvaluateDisableWindowUseCase`, `CompleteProtectionDisableUseCase`)
+  - `domain.usecase` (`UseCase`, `GetAppBuildInfoUseCase`, `EnsureQuotesSeededUseCase`, `GetRandomQuoteUseCase`, `ObserveQuotesUseCase`, `EvaluateDailyStreakUseCase`, `ObserveStreakUseCase`, `RecordStreakRelapseUseCase`, `ObserveProtectionStatusUseCase`, `EnableProtectionUseCase`, `SyncProtectionCapabilitiesUseCase`, `EvaluateDisableWindowUseCase`, `CompleteProtectionDisableUseCase`, `EvaluateDetectedContentUseCase`, `ObserveDetectionOverviewUseCase`, `ClearDetectedEventsUseCase`, `PrepareInterventionContentUseCase`)
   - `data.local.db` (`DatabaseConfig`, `DigitalDisciplineDatabase`, `converter.CoachTypeConverters`, `entity.*`, `dao.*`)
+  - `data.local.detection` (`BlacklistConfigParser`, `ResourceDomainBlacklistProvider`)
   - `data.local.preferences` (`PreferencesConfig`, `UserPreferencesDataSource`)
   - `data.local.privacy` (`DomainSanitizer`)
   - `data.local.quotes` (`QuoteCatalogParser`, `ResourceQuoteCatalogDataSource`)
   - `data.mapper` (`Mapper`, `PersistenceMappers`)
   - `data.repository` (`AppInfoRepositoryImpl`, `QuoteRepositoryImpl`, `StreakRepositoryImpl`, `ProtectionRepositoryImpl`, `DetectedEventRepositoryImpl`, `UserPreferencesRepositoryImpl`)
-  - `protection` (`admin.CoachDeviceAdminReceiver`, `accessibility.AccessibilityEventListener`, `accessibility.CoachAccessibilityService`, `permission.AndroidProtectionPermissionManager`, `permission.ProtectionSystemIntents`, `boot.ProtectionBootReceiver`)
-  - `di` (`CoroutineModule`, `TimeModule`, `DataStoreModule`, `DatabaseModule`, `WorkManagerModule`, `RepositoryModule`, `ProtectionModule`, `DisableWindowModule`)
+  - `protection` (`admin.CoachDeviceAdminReceiver`, `accessibility.AccessibilityEventListener`, `accessibility.CoachAccessibilityService`, `detection.AccessibilityUrlExtractor`, `detection.AccessibilityBrowserMonitor`, `detection.DnsPacketInspector`, `detection.CoachVpnService`, `detection.LocalInterventionBus`, `detection.AndroidDetectionRuntimeInspector`, `intervention.SessionInterruptionController`, `intervention.OverlayLifecycleOwner`, `intervention.InterventionOverlayManager`, `intervention.InterventionCoordinator`, `permission.AndroidProtectionPermissionManager`, `permission.ProtectionSystemIntents`, `boot.ProtectionBootReceiver`)
+  - `di` (`CoroutineModule`, `TimeModule`, `DataStoreModule`, `DatabaseModule`, `WorkManagerModule`, `RepositoryModule`, `ProtectionModule`, `DisableWindowModule`, `DetectionBindingsModule`, `DetectionModule`)
   - `worker` (`WorkNames`, `WorkScheduler`, `DefaultWorkScheduler`, `DailyStreakWorker`)
   - `presentation` (`MainActivity`, `MainViewModel`)
   - `presentation.common` (`UiState`, `UiIntent`, `UiEvent`)
   - `presentation.theme` (`ThemeMode`, `Color`, `Type`, `Shape`, `Theme`)
-  - `presentation.components` (`MountainBackdrop`, `CoachComponents`, `QuoteComponents`)
+  - `presentation.components` (`MountainBackdrop`, `NatureInterventionArt`, `CoachComponents`, `QuoteComponents`)
   - `presentation.navigation` (`AppDestination`, `TopLevelDestination`, `NavigationPolicy`, `CoachAppShell`, `AppNavHost`)
   - `presentation.feature.foundation` (`FoundationViewModel`, `FoundationScreen` — preserved from Prompt 01)
   - `presentation.feature.splash` (`SplashViewModel`, `SplashScreen`)
   - `presentation.feature.home` (`HomeViewModel`, `HomeScreen`)
   - `presentation.feature.protection` (`ProtectionViewModel`, `ProtectionScreen`)
   - `presentation.feature.disableflow` (`DisableFlowViewModel`, `DisableFlowScreen`)
+  - `presentation.feature.detection` (`DetectionStatusViewModel`, `DetectionStatusScreen`)
+  - `presentation.feature.intervention` (`InterventionViewModel`, `InterventionScreen`, `InterventionActivity`)
   - `presentation.feature.settings` (`SettingsViewModel`, `SettingsScreen`)
-- **Detailed design**: See `docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/quotes_catalog.md`, `docs/streak_system.md`, `docs/protection_architecture.md`, and `docs/disable_flow.md`
+- **Detailed design**: See `docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/quotes_catalog.md`, `docs/streak_system.md`, `docs/protection_architecture.md`, `docs/disable_flow.md`, `docs/content_detection.md`, and `docs/intervention_design.md`
 
 ---
 
@@ -153,22 +188,26 @@ Prompt 07 Completed — Disable Window and Motivational Flow
 - `docs/streak_system.md`
 - `docs/protection_architecture.md`
 - `docs/disable_flow.md`
+- `docs/content_detection.md`
+- `docs/intervention_design.md`
 
 ---
 
 ## Build Status
 
-**Pending local Gradle verification for Prompts 03–07** (Prompts 01–02 verified building an APK on `master` at commit `42ba674`; Prompts 03–07 static verification passed, Gradle compile not executed in sandbox)
+**Pending local Gradle verification for Prompts 03–09** (Prompts 01–02 verified building an APK on `master` at commit `42ba674`; Prompts 03–09 static verification passed, Gradle compile not executed in sandbox)
 
 - **Why Gradle was not executed here**: The sandbox container has no installed JDK or Android SDK and blocks outbound access to `services.gradle.org`, `dl.google.com`, and Maven Central.
-- **Static checks completed (Prompts 01–07)**:
+- **Static checks completed (Prompts 01–09)**:
+  - Validated Prompt 09 full-screen intervention experience (`InterventionModels`, `HealthyActionCatalog`, `PrepareInterventionContentUseCase`, `NatureInterventionArt`, `InterventionScreen`, `InterventionViewModel`, `InterventionActivity`, `OverlayLifecycleOwner`, `InterventionOverlayManager`, `SessionInterruptionController`, `InterventionCoordinator`, and `AndroidManifest.xml` Activity flags).
+  - Validated Prompt 08 modular content detection engine (`UrlAnalyzer`, `DomainBlacklistMatcher`, `ContentDetectionEngine`, `AiContentClassifier`, `KnownBrowserRegistry`, `AccessibilityBrowserMonitor`, `DnsPacketInspector`, `CoachVpnService`, `LocalInterventionBus`, `DetectionModule`, `DetectionStatusScreen`, and bundled `res/raw/domain_blacklist.json`).
+  - Validated `AndroidManifest.xml` declarations for `CoachDeviceAdminReceiver` (`BIND_DEVICE_ADMIN`), `CoachAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE`), `CoachVpnService` (`BIND_VPN_SERVICE`, `exported="false"`), `InterventionActivity` (`excludeFromRecents="true"`, `exported="false"`), `ProtectionBootReceiver` (`exported="false"`), and XML meta-data (`device_admin_policies.xml`, `accessibility_service_config.xml`).
   - Validated separated disable-window time-condition files (`DisableWindowSchedule`, `DisableWindowStatus`, `DisableTimeCondition`, `DisableWindowEvaluator`, `DisableWindowModule`), resume re-evaluation hooks, hidden-outside-window gating, and 3-step `DisableFlowViewModel`/`DisableFlowScreen`.
-  - Validated `AndroidManifest.xml` declarations for `CoachDeviceAdminReceiver` (`BIND_DEVICE_ADMIN`), `CoachAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE`), `ProtectionBootReceiver` (`exported="false"`), and XML meta-data (`device_admin_policies.xml`, `accessibility_service_config.xml`).
-  - Validated `StreakCalculator`, daily streak use cases, `@HiltWorker` (`DailyStreakWorker`), `Provider<WorkScheduler>` safe initialization order in `DigitalDisciplineApplication`, and Home streak bindings.
+  - Validated `StreakCalculator`, daily streak use cases, `@HiltWorker` (`DailyStreakWorker`), `Provider<...>` safe initialization order in `DigitalDisciplineApplication`, and Home streak bindings.
   - Validated `app/src/main/res/raw/quotes_catalog.json` (100 valid JSON entries, 20 per category, 100% unique texts, zero shame/guilt/fear-based terms) and parity with `docs/quotes_catalog.md`.
   - Validated all Room `@Entity`, `@ColumnInfo`, `@Index`, `@TypeConverter`, `@Dao` SQL table/column/parameter bindings, and `@Database` declarations for Room `2.8.5` + KSP2 compatibility.
   - Verified Clean Architecture purity: zero `android.*`, `androidx.*`, Room, DataStore, or `protection.*` imports inside `domain/`.
-  - Verified Hilt `@Provides` / `@Binds` completeness across all modules, ViewModels, workers, and receivers.
+  - Verified Hilt `@Provides` / `@Binds` completeness across all modules, ViewModels, Activities, services, workers, and receivers.
   - Verified privacy invariants: no `INTERNET` permission, no analytics/cloud SDKs, `allowBackup="false"`, API 31+ extraction exclusions, and `DomainSanitizer` URL stripping on write.
   - Verified Kotlin package declarations, project imports, `R.string.*`/`R.drawable.*`/`R.raw.*`/`@xml/*` references, XML resources, and `git status -u` parity against `docs/current_status.md`.
 - **Command to verify locally on a machine with JDK 17+ and Android SDK 36**:
@@ -189,8 +228,8 @@ Prompt 07 Completed — Disable Window and Motivational Flow
 | 05 | Completed |
 | 06 | Completed |
 | 07 | Completed |
-| 08 | Pending |
-| 09 | Pending |
+| 08 | Completed |
+| 09 | Completed |
 | 10 | Pending |
 
 ---
@@ -220,8 +259,10 @@ Prompt 07 Completed — Disable Window and Motivational Flow
 - `DigitalDisciplineApplication` injects `Provider<WorkScheduler>` lazily so `HiltWorkerFactory` is always initialized before `WorkManager` resolves `workManagerConfiguration`.
 - Protection safeguards rely solely on official non-root Android APIs (empty Device Admin `<uses-policies />`, local Accessibility Service, `SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS` on API 33+, standard battery optimization settings list — omitting Play-restricted `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`).
 - Disable-window time conditions are intentionally isolated in separate pure-Kotlin files (`domain/protection/disablewindow/*` + `di/DisableWindowModule.kt`) so developers can update allowed days/hours or compose custom predicates and unit-test them directly without modifying UI or workflow code.
+- Content detection runs strictly on-device without `INTERNET` permission: `domain_blacklist.json` is parsed via pure Kotlin (`BlacklistConfigParser`), `AccessibilityBrowserMonitor` filters to known browsers with bounded tree walks and burst throttling, `CoachVpnService` provides a non-root local DNS-inspection foundation (`BIND_VPN_SERVICE`, `exported="false"`), and `AiContentClassifier` exposes a 1-binding extension point for future offline ML models.
+- Full-screen interventions prefer a visible `TYPE_APPLICATION_OVERLAY` Jetpack Compose window (`InterventionOverlayManager`) when `SYSTEM_ALERT_WINDOW` is granted (complying with Android 15/16 background activity launch restrictions) and gracefully fall back to `InterventionActivity` (`excludeFromRecents="true"`, `singleTask`, Back intercepted); closing interrupts active browsing via `CoachAccessibilityService` and `CATEGORY_HOME` without resetting streaks.
 - No backend, no cloud sync, no analytics; all data remains strictly local on-device (`allowBackup="false"` and explicit API 31+ extraction exclusions).
-- All documentation markdown files live under `docs/` (`docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/quotes_catalog.md`, `docs/streak_system.md`, `docs/protection_architecture.md`, `docs/disable_flow.md`, `docs/current_status.md`, etc.).
+- All documentation markdown files live under `docs/` (`docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/quotes_catalog.md`, `docs/streak_system.md`, `docs/protection_architecture.md`, `docs/disable_flow.md`, `docs/content_detection.md`, `docs/intervention_design.md`, `docs/current_status.md`, etc.).
 
 ---
 
@@ -527,6 +568,85 @@ Prompt 07 Completed — Disable Window and Motivational Flow
 
 ---
 
+## Created Files (Prompt 08)
+
+- `app/src/main/res/raw/domain_blacklist.json`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/DetectionModels.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/UrlAnalyzer.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/DomainBlacklist.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/ContentDetector.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/BrowserRegistry.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/ContentDetectionEngine.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/InterventionTrigger.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/detection/DetectionRuntimeInspector.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/EvaluateDetectedContentUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/ObserveDetectionOverviewUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/ClearDetectedEventsUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/detection/BlacklistConfigParser.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/detection/ResourceDomainBlacklistProvider.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/detection/AccessibilityUrlExtractor.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/detection/AccessibilityBrowserMonitor.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/detection/DnsPacketInspector.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/detection/CoachVpnService.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/detection/LocalInterventionBus.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/detection/AndroidDetectionRuntimeInspector.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/di/DetectionModule.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/detection/DetectionStatusViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/detection/DetectionStatusScreen.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/detection/UrlAnalyzerTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/detection/DomainBlacklistMatcherTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/detection/ContentDetectionEngineTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/protection/detection/DnsPacketInspectorTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/EvaluateDetectedContentUseCaseTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/detection/DetectionStatusViewModelTest.kt`
+- `docs/content_detection.md`
+
+---
+
+## Modified Files (Prompt 08)
+
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/java/com/digitaldiscipline/coach/DigitalDisciplineApplication.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/navigation/AppDestination.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/navigation/AppNavHost.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/settings/SettingsScreen.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/navigation/NavigationPolicyTest.kt`
+- `docs/current_status.md`
+
+---
+
+## Created Files (Prompt 09)
+
+- `app/src/main/java/com/digitaldiscipline/coach/domain/intervention/InterventionModels.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/intervention/HealthyActionCatalog.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/PrepareInterventionContentUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/components/NatureInterventionArt.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionScreen.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionActivity.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/intervention/SessionInterruptionController.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/intervention/OverlayLifecycleOwner.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/intervention/InterventionOverlayManager.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/intervention/InterventionCoordinator.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/intervention/HealthyActionCatalogTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/PrepareInterventionContentUseCaseTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionViewModelTest.kt`
+- `docs/intervention_design.md`
+
+---
+
+## Modified Files (Prompt 09)
+
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/java/com/digitaldiscipline/coach/DigitalDisciplineApplication.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/accessibility/CoachAccessibilityService.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/detection/DetectionStatusScreen.kt`
+- `docs/current_status.md`
+
+---
+
 ## Next Prompt
 
-Prompt 08
+Prompt 10

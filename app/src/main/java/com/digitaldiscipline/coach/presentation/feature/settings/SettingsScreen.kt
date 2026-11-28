@@ -50,6 +50,7 @@ fun SettingsRoute(
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onNavigateToProtection: () -> Unit,
+    onNavigateToDetection: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -65,6 +66,7 @@ fun SettingsRoute(
         themeMode = themeMode,
         onThemeModeSelected = onThemeModeSelected,
         onNavigateToProtection = onNavigateToProtection,
+        onNavigateToDetection = onNavigateToDetection,
         modifier = modifier,
     )
 }
@@ -76,6 +78,7 @@ fun SettingsScreen(
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
     onNavigateToProtection: () -> Unit,
+    onNavigateToDetection: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = CoachTheme.spacing
@@ -195,6 +198,7 @@ fun SettingsScreen(
                             subtitle = stringResource(id = R.string.settings_detection_subtitle),
                             iconRes = R.drawable.ic_shield_calm,
                             iconContentDescription = stringResource(id = R.string.cd_protection_icon),
+                            modifier = Modifier.clickable(onClick = onNavigateToDetection),
                             trailingContent = { UpcomingDisclosureIcon() },
                         )
                     }
@@ -343,6 +347,7 @@ private fun SettingsScreenLightPreview() {
             themeMode = ThemeMode.LIGHT,
             onThemeModeSelected = {},
             onNavigateToProtection = {},
+            onNavigateToDetection = {},
         )
     }
 }
@@ -370,6 +375,7 @@ private fun SettingsScreenDarkPreview() {
             themeMode = ThemeMode.DARK,
             onThemeModeSelected = {},
             onNavigateToProtection = {},
+            onNavigateToDetection = {},
         )
     }
 }

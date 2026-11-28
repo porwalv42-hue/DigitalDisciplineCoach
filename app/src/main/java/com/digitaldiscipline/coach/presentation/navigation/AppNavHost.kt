@@ -23,6 +23,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.digitaldiscipline.coach.presentation.feature.detection.DetectionStatusRoute
 import com.digitaldiscipline.coach.presentation.feature.disableflow.DisableFlowRoute
 import com.digitaldiscipline.coach.presentation.feature.home.HomeRoute
 import com.digitaldiscipline.coach.presentation.feature.protection.ProtectionRoute
@@ -125,6 +126,11 @@ fun AppNavHost(
                         launchSingleTop = true
                     }
                 },
+                onNavigateToDetection = {
+                    navController.navigate(AppDestination.Detection.route) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
 
@@ -147,6 +153,14 @@ fun AppNavHost(
                     navController.popBackStack()
                 },
                 onProtectionDisabled = {
+                    navController.popBackStack()
+                },
+            )
+        }
+
+        composable(route = AppDestination.Detection.route) {
+            DetectionStatusRoute(
+                onNavigateBack = {
                     navController.popBackStack()
                 },
             )
