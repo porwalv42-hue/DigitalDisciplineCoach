@@ -1,6 +1,9 @@
 package com.digitaldiscipline.coach.worker
 
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 /**
@@ -16,6 +19,7 @@ object WorkNames {
  * persistent local background work without coupling directly to WorkManager internals.
  */
 interface WorkScheduler {
+    fun scheduleDailyStreakEvaluation()
     fun cancelWorkByName(uniqueWorkName: String)
     fun cancelAllWork()
 }
@@ -23,6 +27,19 @@ interface WorkScheduler {
 class DefaultWorkScheduler @Inject constructor(
     private val workManager: WorkManager,
 ) : WorkScheduler {
+
+    override fun scheduleDailyStreakEvaluation() {
+        val request = PeriodicWorkRequestBuilder<DailyStreakWorker>(
+            repeatInterval = 24L,
+            repeatIntervalTimeUnit = TimeUnit.HOURS,
+        ).build()
+
+        workManager.enqueueUniquePeriodicWork(
+            WorkNames.DAILY_STREAK_EVALUATION,
+            ExistingPeriodicWorkPolicy.KEEP,
+            request,
+        )
+    }
 
     override fun cancelWorkByName(uniqueWorkName: String) {
         workManager.cancelUniqueWork(uniqueWorkName)

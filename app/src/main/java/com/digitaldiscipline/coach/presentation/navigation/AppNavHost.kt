@@ -23,7 +23,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.digitaldiscipline.coach.presentation.feature.disableflow.DisableFlowRoute
 import com.digitaldiscipline.coach.presentation.feature.home.HomeRoute
+import com.digitaldiscipline.coach.presentation.feature.protection.ProtectionRoute
 import com.digitaldiscipline.coach.presentation.feature.settings.SettingsRoute
 import com.digitaldiscipline.coach.presentation.feature.splash.SplashRoute
 import com.digitaldiscipline.coach.presentation.theme.ThemeMode
@@ -103,6 +105,11 @@ fun AppNavHost(
 
         composable(route = AppDestination.Home.route) {
             HomeRoute(
+                onNavigateToProtection = {
+                    navController.navigate(AppDestination.Protection.route) {
+                        launchSingleTop = true
+                    }
+                },
                 onNavigateToSettings = {
                     navController.navigateToTopLevel(AppDestination.Settings)
                 },
@@ -113,6 +120,35 @@ fun AppNavHost(
             SettingsRoute(
                 themeMode = themeMode,
                 onThemeModeSelected = onThemeModeSelected,
+                onNavigateToProtection = {
+                    navController.navigate(AppDestination.Protection.route) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
+        composable(route = AppDestination.Protection.route) {
+            ProtectionRoute(
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onNavigateToDisableFlow = {
+                    navController.navigate(AppDestination.DisableFlow.route) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
+        composable(route = AppDestination.DisableFlow.route) {
+            DisableFlowRoute(
+                onContinueProtection = {
+                    navController.popBackStack()
+                },
+                onProtectionDisabled = {
+                    navController.popBackStack()
+                },
             )
         }
     }

@@ -8,10 +8,11 @@ import org.junit.Test
 class NavigationPolicyTest {
 
     @Test
-    fun `bottom bar is hidden on splash and unknown routes`() {
+    fun `bottom bar is hidden on splash protection disable flow and unknown routes`() {
         assertFalse(NavigationPolicy.shouldShowBottomBar(AppDestination.Splash.route))
+        assertFalse(NavigationPolicy.shouldShowBottomBar(AppDestination.Protection.route))
+        assertFalse(NavigationPolicy.shouldShowBottomBar(AppDestination.DisableFlow.route))
         assertFalse(NavigationPolicy.shouldShowBottomBar(null))
-        assertFalse(NavigationPolicy.shouldShowBottomBar("disable_flow/step_1"))
         assertFalse(NavigationPolicy.shouldShowBottomBar("intervention"))
     }
 
@@ -27,6 +28,8 @@ class NavigationPolicyTest {
             AppDestination.Splash.route,
             AppDestination.Home.route,
             AppDestination.Settings.route,
+            AppDestination.Protection.route,
+            AppDestination.DisableFlow.route,
         )
         assertTrue(routes.all { it.isNotBlank() })
         assertEquals(routes.size, routes.toSet().size)

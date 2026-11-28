@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Minimal Device Admin declaration:
+        Requests zero destructive policies (no wipe-data, password reset, or forced lock).
+        Used solely to add intentional uninstall-friction accountability.
+    -->
+    <uses-policies />
+</device-admin>

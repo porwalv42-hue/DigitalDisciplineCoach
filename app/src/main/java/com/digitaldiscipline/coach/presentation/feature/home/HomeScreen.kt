@@ -2,6 +2,7 @@ package com.digitaldiscipline.coach.presentation.feature.home
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,17 +43,25 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.digitaldiscipline.coach.R
+import com.digitaldiscipline.coach.domain.model.Quote
+import com.digitaldiscipline.coach.domain.model.QuoteCategory
 import com.digitaldiscipline.coach.presentation.components.CoachInfoRow
 import com.digitaldiscipline.coach.presentation.components.CoachSectionHeader
 import com.digitaldiscipline.coach.presentation.components.CoachStatusPill
+import com.digitaldiscipline.coach.presentation.components.DailyReflectionCard
 import com.digitaldiscipline.coach.presentation.components.MountainBackdrop
-import com.digitaldiscipline.coach.presentation.theme.CoachQuoteTextStyle
+import com.digitaldiscipline.coach.presentation.components.QuoteCategoryFilterRow
+import com.digitaldiscipline.coach.presentation.components.QuoteLibraryBottomSheet
 import com.digitaldiscipline.coach.presentation.theme.CoachTheme
 import com.digitaldiscipline.coach.presentation.theme.DigitalDisciplineCoachTheme
 import com.digitaldiscipline.coach.presentation.theme.ThemeMode
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 @Composable
 fun HomeRoute(
+    onNavigateToProtection: () -> Unit,
     onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -57,12 +69,16 @@ fun HomeRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LifecycleResumeEffect(Unit) {
-        viewModel.refreshGreeting()
+        viewModel.refreshOnResume()
         onPauseOrDispose { }
     }
 
     HomeScreen(
         uiState = uiState,
+        onCategorySelected = viewModel::onCategorySelected,
+        onNextQuoteClicked = viewModel::onNextQuoteClicked,
+        onQuoteSelectedFromLibrary = viewModel::onQuoteSelectedFromLibrary,
+        onNavigateToProtection = onNavigateToProtection,
         onNavigateToSettings = onNavigateToSettings,
         modifier = modifier,
     )
@@ -71,11 +87,16 @@ fun HomeRoute(
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
+    onCategorySelected: (QuoteCategory?) -> Unit,
+    onNextQuoteClicked: () -> Unit,
+    onQuoteSelectedFromLibrary: (Quote) -> Unit,
+    onNavigateToProtection: () -> Unit,
     onNavigateToSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = CoachTheme.spacing
     val extendedColors = CoachTheme.extendedColors
+    var showQuoteLibrary by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -86,67 +107,48 @@ fun HomeScreen(
             .padding(horizontal = spacing.screenHorizontal, vertical = spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.xl),
     ) {
-        HomeHeroBanner(greetingPeriod = uiState.greetingPeriod)
+        HomeHeroBanner(
+            greetingPeriod = uiState.greetingPeriod,
+            isProtectionEnabled = uiState.isProtectionEnabled,
+        )
 
-        // Daily Reflection skeleton (populated with ~100 curated quotes in Prompt 04)
+        // Daily Reflection backed by local ~100-quote motivational engine
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             CoachSectionHeader(title = stringResource(id = R.string.home_section_reflection))
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                tonalElevation = 1.dp,
-            ) {
-                Column(
-                    modifier = Modifier.padding(spacing.xl),
-                    verticalArrangement = Arrangement.spacedBy(spacing.md),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(extendedColors.sunlightContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_quote_mark),
-                            contentDescription = stringResource(id = R.string.cd_quote_icon),
-                            tint = extendedColors.onSunlightContainer,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                    Text(
-                        text = stringResource(id = R.string.home_reflection_placeholder_quote),
-                        style = CoachQuoteTextStyle,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(id = R.string.home_reflection_placeholder_category),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
+            QuoteCategoryFilterRow(
+                selectedCategory = uiState.selectedCategory,
+                onCategorySelected = onCategorySelected,
+            )
+            DailyReflectionCard(
+                quote = uiState.activeQuote,
+                totalQuoteCount = uiState.totalQuoteCount,
+                onNextQuoteClick = onNextQuoteClicked,
+                onBrowseLibraryClick = { showQuoteLibrary = true },
+            )
         }
 
-        // Streak skeleton cards (connected to persistence & rollover engine in Prompt 05)
+        // Persisted Consistency & Streak metrics
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             CoachSectionHeader(title = stringResource(id = R.string.home_section_consistency))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(spacing.md),
             ) {
-                StreakMetricSkeletonCard(
+                StreakMetricCard(
                     label = stringResource(id = R.string.home_streak_current_label),
                     days = uiState.currentStreakDays,
                     modifier = Modifier.weight(1f),
                 )
-                StreakMetricSkeletonCard(
+                StreakMetricCard(
                     label = stringResource(id = R.string.home_streak_longest_label),
                     days = uiState.longestStreakDays,
                     modifier = Modifier.weight(1f),
                 )
             }
+            StreakSummaryDetailsCard(
+                streakStartDate = uiState.streakStartDate,
+                lastRelapseDate = uiState.lastRelapseDate,
+            )
             Text(
                 text = stringResource(id = R.string.home_streak_helper_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -166,11 +168,24 @@ fun HomeScreen(
                 Column {
                     CoachInfoRow(
                         title = stringResource(id = R.string.home_card_protection_title),
-                        subtitle = stringResource(id = R.string.home_card_protection_subtitle),
+                        subtitle = if (uiState.isProtectionEnabled) {
+                            stringResource(id = R.string.home_card_protection_active_subtitle)
+                        } else {
+                            stringResource(id = R.string.home_card_protection_subtitle)
+                        },
                         iconRes = R.drawable.ic_shield_calm,
                         iconContentDescription = stringResource(id = R.string.cd_protection_icon),
+                        modifier = Modifier.clickable(onClick = onNavigateToProtection),
                         iconContainerColor = extendedColors.calmSuccessContainer,
                         iconTint = extendedColors.onCalmSuccessContainer,
+                        trailingContent = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_chevron_right),
+                                contentDescription = stringResource(id = R.string.cd_navigate_forward),
+                                tint = MaterialTheme.colorScheme.outline,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = spacing.lg),
@@ -202,11 +217,26 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(spacing.sm))
     }
+
+    if (showQuoteLibrary) {
+        QuoteLibraryBottomSheet(
+            quotes = uiState.libraryQuotes,
+            selectedCategory = uiState.selectedCategory,
+            activeQuoteId = uiState.activeQuote?.id,
+            onCategorySelected = onCategorySelected,
+            onQuoteClicked = { quote ->
+                onQuoteSelectedFromLibrary(quote)
+                showQuoteLibrary = false
+            },
+            onDismiss = { showQuoteLibrary = false },
+        )
+    }
 }
 
 @Composable
 private fun HomeHeroBanner(
     greetingPeriod: GreetingPeriod,
+    isProtectionEnabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val extendedColors = CoachTheme.extendedColors
@@ -263,8 +293,12 @@ private fun HomeHeroBanner(
                 )
                 Spacer(modifier = Modifier.height(spacing.sm))
                 CoachStatusPill(
-                    text = stringResource(id = R.string.home_protection_pill_ready),
-                    iconRes = R.drawable.ic_shield_calm,
+                    text = if (isProtectionEnabled) {
+                        stringResource(id = R.string.home_protection_pill_active)
+                    } else {
+                        stringResource(id = R.string.home_protection_pill_ready)
+                    },
+                    iconRes = if (isProtectionEnabled) R.drawable.ic_check_circle else R.drawable.ic_shield_calm,
                     contentDescription = stringResource(id = R.string.cd_protection_icon),
                     containerColor = extendedColors.onHero.copy(alpha = 0.16f),
                     contentColor = extendedColors.onHero,
@@ -275,7 +309,7 @@ private fun HomeHeroBanner(
 }
 
 @Composable
-private fun StreakMetricSkeletonCard(
+private fun StreakMetricCard(
     label: String,
     days: Int?,
     modifier: Modifier = Modifier,
@@ -283,6 +317,11 @@ private fun StreakMetricSkeletonCard(
     val extendedColors = CoachTheme.extendedColors
     val spacing = CoachTheme.spacing
     val displayValue = days?.toString() ?: stringResource(id = R.string.home_streak_placeholder_value)
+    val unitLabel = if (days == 1) {
+        stringResource(id = R.string.home_streak_day_unit)
+    } else {
+        stringResource(id = R.string.home_streak_days_unit)
+    }
 
     Surface(
         modifier = modifier,
@@ -317,7 +356,7 @@ private fun StreakMetricSkeletonCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = stringResource(id = R.string.home_streak_days_unit),
+                    text = unitLabel,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp),
@@ -333,12 +372,86 @@ private fun StreakMetricSkeletonCard(
     }
 }
 
+@Composable
+private fun StreakSummaryDetailsCard(
+    streakStartDate: LocalDate?,
+    lastRelapseDate: LocalDate?,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = CoachTheme.spacing
+    val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.md),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.home_streak_started_label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = streakStartDate?.format(formatter)
+                        ?: stringResource(id = R.string.home_streak_fresh_start),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(id = R.string.home_streak_last_relapse_label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = lastRelapseDate?.format(formatter)
+                        ?: stringResource(id = R.string.home_streak_no_relapse),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
 @Preview(name = "Home Light", showBackground = true)
 @Composable
 private fun HomeScreenLightPreview() {
     DigitalDisciplineCoachTheme(themeMode = ThemeMode.LIGHT) {
         HomeScreen(
-            uiState = HomeUiState(greetingPeriod = GreetingPeriod.MORNING),
+            uiState = HomeUiState(
+                greetingPeriod = GreetingPeriod.MORNING,
+                activeQuote = Quote(
+                    id = 1L,
+                    text = "Every steady step forward quietly reshapes who you are becoming.",
+                    category = QuoteCategory.DISCIPLINE,
+                ),
+                totalQuoteCount = 100,
+                isLoadingQuote = false,
+                currentStreakDays = 14,
+                longestStreakDays = 28,
+                streakStartDate = LocalDate.of(2026, 11, 15),
+                lastRelapseDate = LocalDate.of(2026, 11, 14),
+            ),
+            onCategorySelected = {},
+            onNextQuoteClicked = {},
+            onQuoteSelectedFromLibrary = {},
+            onNavigateToProtection = {},
             onNavigateToSettings = {},
         )
     }
@@ -353,7 +466,25 @@ private fun HomeScreenLightPreview() {
 private fun HomeScreenDarkPreview() {
     DigitalDisciplineCoachTheme(themeMode = ThemeMode.DARK) {
         HomeScreen(
-            uiState = HomeUiState(greetingPeriod = GreetingPeriod.EVENING),
+            uiState = HomeUiState(
+                greetingPeriod = GreetingPeriod.EVENING,
+                activeQuote = Quote(
+                    id = 41L,
+                    text = "An urge is like weather passing across a mountain; observe it calmly and let it move on.",
+                    category = QuoteCategory.MENTAL_PEACE,
+                ),
+                totalQuoteCount = 100,
+                isLoadingQuote = false,
+                currentStreakDays = 7,
+                longestStreakDays = 21,
+                streakStartDate = LocalDate.of(2026, 11, 22),
+                lastRelapseDate = null,
+                isProtectionEnabled = true,
+            ),
+            onCategorySelected = {},
+            onNextQuoteClicked = {},
+            onQuoteSelectedFromLibrary = {},
+            onNavigateToProtection = {},
             onNavigateToSettings = {},
         )
     }
