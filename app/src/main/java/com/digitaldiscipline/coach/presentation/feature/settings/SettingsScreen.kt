@@ -144,7 +144,7 @@ fun SettingsScreen(
                 }
             }
 
-            // Protection & Guardrails Skeleton Section (Prompts 06–08)
+            // Protection & Guardrails Section
             Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 CoachSectionHeader(title = stringResource(id = R.string.settings_section_protection))
                 Surface(
