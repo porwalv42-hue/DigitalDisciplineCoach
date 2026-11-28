@@ -8,18 +8,20 @@ import android.view.accessibility.AccessibilityEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.lang.ref.WeakReference
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
- * Local-only Accessibility Service foundation for foreground browser and window monitoring.
+ * Local-only Accessibility Service foundation for foreground browser and window monitoring
+ * plus safe session interruption when a calm full-screen intervention is triggered.
  *
  * Strictly on-device: never logs or transmits browsing content off the device.
- * Downstream detection pipelines (Prompt 08) attach via [registerListener].
  */
 class CoachAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        activeServiceRef = WeakReference(this)
         _isServiceConnected.value = true
     }
 
@@ -54,16 +56,21 @@ class CoachAccessibilityService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
+        activeServiceRef = null
         _isServiceConnected.value = false
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
+        activeServiceRef = null
         _isServiceConnected.value = false
         super.onDestroy()
     }
 
     companion object {
+        @Volatile
+        private var activeServiceRef: WeakReference<CoachAccessibilityService>? = null
+
         private val _isServiceConnected = MutableStateFlow(false)
         val isServiceConnected: StateFlow<Boolean> = _isServiceConnected.asStateFlow()
 
@@ -75,6 +82,25 @@ class CoachAccessibilityService : AccessibilityService() {
 
         fun unregisterListener(listener: AccessibilityEventListener) {
             listeners.remove(listener)
+        }
+
+        /**
+         * Interrupts an active browser session by navigating away from the current page
+         * and returning to the device Home launcher using official Accessibility global actions.
+         */
+        fun interruptBrowsingSession(): Boolean {
+            val service = activeServiceRef?.get() ?: return false
+            val backSent = runCatching { service.performGlobalAction(GLOBAL_ACTION_BACK) }
+                .getOrDefault(false)
+            val homeSent = runCatching { service.performGlobalAction(GLOBAL_ACTION_HOME) }
+                .getOrDefault(false)
+            return homeSent || backSent
+        }
+
+        fun performHomeAction(): Boolean {
+            val service = activeServiceRef?.get() ?: return false
+            return runCatching { service.performGlobalAction(GLOBAL_ACTION_HOME) }
+                .getOrDefault(false)
         }
 
         fun componentName(context: Context): ComponentName =

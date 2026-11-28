@@ -80,7 +80,7 @@
     <string name="settings_disable_window_subtitle">Wednesdays, 10:00 – 16:00 local time • Currently closed.</string>
     <string name="settings_disable_window_open_subtitle">Window open now until 16:00 local time • Tap to open Protection Dashboard.</string>
     <string name="settings_detection_title">Content Detection</string>
-    <string name="settings_detection_subtitle">Local domain matching and calm full-screen interventions (upcoming).</string>
+    <string name="settings_detection_subtitle">Local URL analysis, domain blacklist, browser monitor, and VPN DNS foundation.</string>
 
     <string name="settings_section_privacy">Privacy &amp; Local Storage</string>
     <string name="settings_privacy_local_title">On-Device Only</string>
@@ -144,6 +144,58 @@
     <string name="device_admin_disable_warning">Pausing uninstall protection lowers your guardrail. Take a calm breath and make sure this matches your long-term goal.</string>
     <string name="accessibility_service_label">Digital Discipline Coach Monitor</string>
     <string name="accessibility_service_description">Monitors foreground browser activity strictly on-device to trigger calm motivational interventions. No URLs or history ever leave your phone.</string>
+    <string name="vpn_service_label">Digital Discipline Local DNS Filter</string>
+
+    <!-- Content Detection Layer Dashboard -->
+    <string name="detection_screen_title">Content Detection</string>
+    <string name="detection_hero_pill_active">On-Device Detection Active</string>
+    <string name="detection_hero_pill_standby">Detection on Standby</string>
+    <string name="detection_hero_title">Private, modular detection engine</string>
+    <string name="detection_hero_subtitle">%1$d pluggable local detectors inspect browser activity strictly on your device.</string>
+    <string name="detection_section_pipeline">Detection Layers</string>
+    <string name="detection_layer_accessibility_title">Accessibility Browser Monitor</string>
+    <string name="detection_layer_accessibility_subtitle">Recognizes %1$d major Android browsers on-device. Tap to open Accessibility settings.</string>
+    <string name="detection_layer_blacklist_title">Domain Blacklist &amp; URL Analyzer</string>
+    <string name="detection_layer_blacklist_subtitle">%1$d blocked domains • %2$d URL keywords • %3$d allowlisted health &amp; reference domains.</string>
+    <string name="detection_layer_vpn_title">Local VPN DNS Foundation</string>
+    <string name="detection_layer_vpn_subtitle">Non-root Android VpnService &amp; RFC-1035 DNS query inspector. Tap to start or stop local filter.</string>
+    <string name="detection_layer_ai_title">On-Device AI Classifier Slot</string>
+    <string name="detection_layer_ai_subtitle">Extensible local ML interface ready for future offline models with zero cloud uploads.</string>
+    <string name="detection_badge_loaded">Loaded</string>
+    <string name="detection_badge_ready">Ready</string>
+    <string name="detection_badge_extensible">AI Ready</string>
+    <string name="detection_section_recent">Recent Local Detections</string>
+    <string name="detection_recent_privacy_note">Only sanitized hostnames stay on this device (raw URLs are never saved). Detected attempts never reset your streak.</string>
+    <string name="detection_recent_empty">No recent detections recorded on this device.</string>
+    <string name="detection_event_meta">%1$s • %2$s</string>
+    <string name="detection_event_badge_local">Local</string>
+    <string name="detection_action_clear_history">Clear local detection log</string>
+    <string name="detection_source_accessibility">Accessibility</string>
+    <string name="detection_source_vpn">Local VPN</string>
+    <string name="detection_source_browser">Browser Monitor</string>
+    <string name="detection_source_ai">On-Device AI</string>
+    <string name="detection_section_intervention">Calm Intervention Experience</string>
+    <string name="detection_intervention_preview_title">Full-Screen Nature Intervention</string>
+    <string name="detection_intervention_preview_subtitle">Preview the full-screen blocking experience shown with a random motivational reflection when adult content is detected.</string>
+    <string name="detection_action_preview_intervention">Preview Calm Intervention</string>
+
+    <!-- Full-Screen Intervention Experience -->
+    <string name="intervention_badge_active">Calm Pause • Protection Active</string>
+    <string name="intervention_badge_preview">Calm Pause • Preview</string>
+    <string name="intervention_headline">Breathe in. Choose your calm.</string>
+    <string name="intervention_subtitle">You paused right in time. Step away from impulse and protect the clarity you are building.</string>
+    <string name="intervention_streak_protected">Your %1$d-day streak stays protected</string>
+    <string name="intervention_streak_fresh">Every calm pause builds lasting self-respect</string>
+    <string name="intervention_action_another_quote">Another reflection</string>
+    <string name="intervention_healthy_section_title">Reset with a healthy moment</string>
+    <string name="intervention_habit_breathe">Take 5 slow, steady breaths and relax your shoulders</string>
+    <string name="intervention_habit_walk">Step outside or take a calm 2-minute walk</string>
+    <string name="intervention_habit_water">Drink a fresh glass of water and reset your focus</string>
+    <string name="intervention_habit_stretch">Stand up and gently stretch your neck and back</string>
+    <string name="intervention_habit_connect">Send an encouraging message to family or a friend</string>
+    <string name="intervention_habit_read">Read two pages of a book or jot down one calm thought</string>
+    <string name="intervention_action_return_home">Return to Home Screen</string>
+    <string name="intervention_action_open_coach">Open Digital Discipline Coach</string>
 
     <!-- Accessibility Content Descriptions -->
     <string name="cd_app_emblem">Digital Discipline Coach mountain and sunrise emblem</string>
