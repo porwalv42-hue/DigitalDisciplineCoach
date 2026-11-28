@@ -31,6 +31,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         dataSource.setDetectionEventRetentionDays(retentionDays)
     }
 
+    override suspend fun setStrictUninstallShieldEnabled(enabled: Boolean) {
+        dataSource.setStrictUninstallShieldEnabled(enabled)
+    }
+
     override suspend fun clearAllPreferences() {
         dataSource.clearAll()
     }

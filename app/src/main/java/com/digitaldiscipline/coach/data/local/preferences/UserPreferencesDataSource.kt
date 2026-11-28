@@ -71,6 +71,12 @@ class UserPreferencesDataSource @Inject constructor(
         }
     }
 
+    suspend fun setStrictUninstallShieldEnabled(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[Keys.STRICT_UNINSTALL_SHIELD_ENABLED] = enabled
+        }
+    }
+
     suspend fun clearAll() {
         dataStore.edit { prefs ->
             prefs.clear()
@@ -96,6 +102,7 @@ class UserPreferencesDataSource @Inject constructor(
             lastDisabledAtEpochMillis = prefs[Keys.LAST_DISABLED_AT_MILLIS],
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             detectionEventRetentionDays = retentionDays,
+            isStrictUninstallShieldEnabled = prefs[Keys.STRICT_UNINSTALL_SHIELD_ENABLED] ?: true,
         )
     }
 
@@ -106,5 +113,6 @@ class UserPreferencesDataSource @Inject constructor(
         val LAST_DISABLED_AT_MILLIS = longPreferencesKey("last_disabled_at_millis")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val DETECTION_RETENTION_DAYS = intPreferencesKey("detection_retention_days")
+        val STRICT_UNINSTALL_SHIELD_ENABLED = booleanPreferencesKey("strict_uninstall_shield_enabled")
     }
 }

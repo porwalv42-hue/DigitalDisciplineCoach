@@ -38,7 +38,7 @@ class CoachAccessibilityService : AccessibilityService() {
 
         val packageName = event.packageName?.toString()
         val className = event.className?.toString()
-        val rootProvider = { runCatching { rootInActiveWindow }.getOrNull() }
+        val rootProvider = { runCatching { rootInActiveWindow ?: event.source }.getOrNull() }
 
         listeners.forEach { listener ->
             runCatching {

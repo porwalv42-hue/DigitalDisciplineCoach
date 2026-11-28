@@ -1,17 +1,21 @@
 package com.digitaldiscipline.coach.presentation.feature.protection
 
 import com.digitaldiscipline.coach.core.time.ClockProvider
+import com.digitaldiscipline.coach.domain.model.AppThemePreference
 import com.digitaldiscipline.coach.domain.model.DisableHistoryRecord
 import com.digitaldiscipline.coach.domain.model.ProtectionPermissionState
 import com.digitaldiscipline.coach.domain.model.ProtectionStatus
 import com.digitaldiscipline.coach.domain.model.SafeguardReadiness
+import com.digitaldiscipline.coach.domain.model.UserPreferences
 import com.digitaldiscipline.coach.domain.protection.disablewindow.DisableWindowEvaluator
 import com.digitaldiscipline.coach.domain.protection.disablewindow.DisableWindowSchedule
 import com.digitaldiscipline.coach.domain.repository.ProtectionRepository
 import com.digitaldiscipline.coach.domain.repository.ProtectionSystemInspector
+import com.digitaldiscipline.coach.domain.repository.UserPreferencesRepository
 import com.digitaldiscipline.coach.domain.usecase.EnableProtectionUseCase
 import com.digitaldiscipline.coach.domain.usecase.EvaluateDisableWindowUseCase
 import com.digitaldiscipline.coach.domain.usecase.ObserveProtectionStatusUseCase
+import com.digitaldiscipline.coach.domain.usecase.SetStrictUninstallShieldUseCase
 import com.digitaldiscipline.coach.domain.usecase.SyncProtectionCapabilitiesUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -67,29 +71,40 @@ class ProtectionViewModelTest {
                 DisableWindowEvaluator(DisableWindowSchedule.DEFAULT_WEDNESDAY_WINDOW),
                 clock,
             )
+            val prefsRepo = InMemoryUserPreferencesRepository()
 
             val viewModel = ProtectionViewModel(
                 observeProtectionStatusUseCase = ObserveProtectionStatusUseCase(repo),
                 enableProtectionUseCase = EnableProtectionUseCase(repo, inspector, clock),
                 syncProtectionCapabilitiesUseCase = SyncProtectionCapabilitiesUseCase(repo, inspector, clock),
                 evaluateDisableWindowUseCase = evalWindow,
+                userPreferencesRepository = prefsRepo,
+                setStrictUninstallShieldUseCase = SetStrictUninstallShieldUseCase(repo, prefsRepo, evalWindow),
             )
             advanceUntilIdle()
 
             assertFalse(viewModel.uiState.value.isProtectionEnabled)
             assertFalse(viewModel.uiState.value.shouldShowDisableOption)
+            assertTrue(viewModel.uiState.value.isStrictUninstallShieldEnabled)
+            assertFalse(viewModel.uiState.value.isStrictShieldLockedOn)
             assertEquals(SafeguardReadiness.INACTIVE, viewModel.uiState.value.readiness)
             assertEquals(4, viewModel.uiState.value.grantedSafeguardsCount)
 
-            // Enable protection while outside window -> Disable option MUST stay hidden
+            // Enable protection while outside window -> Disable option stays hidden & Strict Shield locks ON
             viewModel.onEnableProtectionClicked()
             advanceUntilIdle()
 
             assertTrue(viewModel.uiState.value.isProtectionEnabled)
             assertEquals(SafeguardReadiness.FULLY_PROTECTED, viewModel.uiState.value.readiness)
             assertFalse(viewModel.uiState.value.shouldShowDisableOption)
+            assertTrue(viewModel.uiState.value.isStrictShieldLockedOn)
 
-            // Advance clock to Wednesday 10:00 + grant battery optimization -> resume re-evaluates!
+            // Attempting to turn Strict Shield off outside window is rejected
+            viewModel.onStrictUninstallShieldToggled(false)
+            advanceUntilIdle()
+            assertTrue(viewModel.uiState.value.isStrictUninstallShieldEnabled)
+
+            // Advance clock to Wednesday 10:00 + grant battery optimization -> resume unlocks disable & shield toggle!
             clock.current = ZonedDateTime.of(2026, 12, 2, 10, 0, 0, 0, utc)
             inspector.current = inspector.current.copy(isBatteryOptimizationIgnored = true)
             viewModel.refreshCapabilities()
@@ -97,6 +112,12 @@ class ProtectionViewModelTest {
 
             assertEquals(5, viewModel.uiState.value.grantedSafeguardsCount)
             assertTrue(viewModel.uiState.value.shouldShowDisableOption)
+            assertFalse(viewModel.uiState.value.isStrictShieldLockedOn)
+
+            // Inside Wednesday window, Strict Shield can be toggled off cleanly
+            viewModel.onStrictUninstallShieldToggled(false)
+            advanceUntilIdle()
+            assertFalse(viewModel.uiState.value.isStrictUninstallShieldEnabled)
 
             // Advance clock to Wednesday 16:00 (exclusive) -> resume hides Disable option again
             clock.current = ZonedDateTime.of(2026, 12, 2, 16, 0, 0, 0, utc)
@@ -145,5 +166,29 @@ class ProtectionViewModelTest {
         override suspend fun recordDisableEvent(record: DisableHistoryRecord): Long = 1L
         override suspend fun pruneDisableHistoryOlderThan(cutoffEpochMillis: Long): Int = 0
         override suspend fun clearDisableHistory() {}
+    }
+
+    private class InMemoryUserPreferencesRepository : UserPreferencesRepository {
+        private val flow = MutableStateFlow(UserPreferences())
+        override fun observePreferences(): Flow<UserPreferences> = flow
+        override suspend fun getPreferences(): UserPreferences = flow.value
+        override suspend fun setThemePreference(themePreference: AppThemePreference) {
+            flow.value = flow.value.copy(themePreference = themePreference)
+        }
+        override suspend fun setProtectionEnabledFlag(enabled: Boolean, timestampEpochMillis: Long) {
+            flow.value = flow.value.copy(isProtectionEnabled = enabled)
+        }
+        override suspend fun setOnboardingCompleted(completed: Boolean) {
+            flow.value = flow.value.copy(onboardingCompleted = completed)
+        }
+        override suspend fun setDetectionEventRetentionDays(retentionDays: Int) {
+            flow.value = flow.value.copy(detectionEventRetentionDays = retentionDays)
+        }
+        override suspend fun setStrictUninstallShieldEnabled(enabled: Boolean) {
+            flow.value = flow.value.copy(isStrictUninstallShieldEnabled = enabled)
+        }
+        override suspend fun clearAllPreferences() {
+            flow.value = UserPreferences()
+        }
     }
 }

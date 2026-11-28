@@ -122,6 +122,12 @@
     <string name="protection_window_open_subtitle">Allowed disable window is currently open until %1$s local time. Completing 3 reflection steps is required.</string>
     <string name="protection_window_closed_next_subtitle">Disable option stays hidden outside the allowed window. Next window opens %1$s.</string>
     <string name="protection_action_disable">Disable Protection</string>
+    <string name="protection_section_uninstall_shield">Uninstall &amp; Tamper Shield</string>
+    <string name="protection_shield_title">Strict Uninstall Shield</string>
+    <string name="protection_shield_subtitle">Uses the Accessibility Service to guard Uninstall, App Info, Force Stop, Device Admin, Accessibility toggle, and System Date &amp; Time outside the Wednesday window.</string>
+    <string name="protection_shield_locked_note">Locked active while Protection is on. Can be turned off during your next window (%1$s).</string>
+    <string name="protection_shield_needs_accessibility_note">Enable the Browser &amp; Shield Accessibility Service above so Strict Uninstall Shield can actively guard system settings.</string>
+    <string name="protection_shield_standby_note">Stands down automatically during Wednesday 10:00 – 16:00 local time or when Protection is paused.</string>
 
     <!-- 3-Screen Motivational Disable Flow -->
     <string name="disable_flow_step_badge">Reflection %1$d of %2$d</string>
@@ -143,7 +149,7 @@
     <string name="device_admin_activation_explanation">Activating Device Admin prevents accidental or impulsive uninstallation while requesting zero wipe or lock privileges.</string>
     <string name="device_admin_disable_warning">Pausing uninstall protection lowers your guardrail. Take a calm breath and make sure this matches your long-term goal.</string>
     <string name="accessibility_service_label">Digital Discipline Coach Monitor</string>
-    <string name="accessibility_service_description">Monitors foreground browser activity strictly on-device to trigger calm motivational interventions. No URLs or history ever leave your phone.</string>
+    <string name="accessibility_service_description">Monitors foreground browser activity and guards uninstall, Device Admin, Accessibility, and Date &amp; Time settings strictly on-device while protection is active. No URLs or history ever leave your phone.</string>
     <string name="vpn_service_label">Digital Discipline Local DNS Filter</string>
 
     <!-- Content Detection Layer Dashboard -->
@@ -182,8 +188,12 @@
     <!-- Full-Screen Intervention Experience -->
     <string name="intervention_badge_active">Calm Pause • Protection Active</string>
     <string name="intervention_badge_preview">Calm Pause • Preview</string>
+    <string name="intervention_badge_shield">Uninstall Shield • Active</string>
     <string name="intervention_headline">Breathe in. Choose your calm.</string>
     <string name="intervention_subtitle">You paused right in time. Step away from impulse and protect the clarity you are building.</string>
+    <string name="intervention_shield_headline">Your commitment stays protected.</string>
+    <string name="intervention_shield_subtitle_with_window">Uninstall, settings, and clock safeguards stay gently locked outside your scheduled window. Next disable window: %1$s.</string>
+    <string name="intervention_shield_subtitle_default">Uninstall, settings, and clock safeguards stay gently locked outside your Wednesday 10:00 – 16:00 local disable window.</string>
     <string name="intervention_streak_protected">Your %1$d-day streak stays protected</string>
     <string name="intervention_streak_fresh">Every calm pause builds lasting self-respect</string>
     <string name="intervention_action_another_quote">Another reflection</string>

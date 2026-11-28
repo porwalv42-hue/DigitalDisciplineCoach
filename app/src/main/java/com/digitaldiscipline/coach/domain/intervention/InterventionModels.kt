@@ -2,6 +2,7 @@ package com.digitaldiscipline.coach.domain.intervention
 
 import com.digitaldiscipline.coach.domain.model.DetectionSource
 import com.digitaldiscipline.coach.domain.model.Quote
+import com.digitaldiscipline.coach.domain.protection.tamper.TamperAttemptCategory
 
 /**
  * Positive, healthy replacement habits offered on the calm intervention screen
@@ -25,6 +26,17 @@ enum class InterventionExitAction {
 }
 
 /**
+ * High-level trigger context explaining why the calm intervention experience is shown.
+ */
+enum class InterventionReason {
+    /** Adult content was detected in a monitored browser or local DNS lookup. */
+    ADULT_CONTENT,
+
+    /** Strict Uninstall Shield intercepted a tamper/uninstall attempt outside the disable window. */
+    UNINSTALL_SHIELD,
+}
+
+/**
  * Pure-domain snapshot rendered by both the full-screen system overlay and
  * [InterventionActivity]. Contains only sanitized domain metadata (never raw URLs).
  */
@@ -36,4 +48,7 @@ data class InterventionContent(
     val source: DetectionSource? = null,
     val healthySuggestions: List<HealthyActionType> = emptyList(),
     val isPreviewMode: Boolean = false,
+    val reason: InterventionReason = InterventionReason.ADULT_CONTENT,
+    val tamperCategory: TamperAttemptCategory? = null,
+    val nextDisableWindowLabel: String? = null,
 )

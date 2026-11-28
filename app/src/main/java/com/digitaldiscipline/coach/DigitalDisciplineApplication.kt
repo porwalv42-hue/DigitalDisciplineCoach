@@ -8,6 +8,7 @@ import com.digitaldiscipline.coach.protection.accessibility.CoachAccessibilitySe
 import com.digitaldiscipline.coach.protection.detection.AccessibilityBrowserMonitor
 import com.digitaldiscipline.coach.protection.detection.LocalInterventionBus
 import com.digitaldiscipline.coach.protection.intervention.InterventionCoordinator
+import com.digitaldiscipline.coach.protection.tamper.AccessibilityTamperGuard
 import com.digitaldiscipline.coach.worker.WorkScheduler
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -18,8 +19,8 @@ import javax.inject.Provider
  *
  * Configures Hilt dependency injection, provides an on-demand WorkManager
  * configuration backed by [HiltWorkerFactory], attaches the local on-device
- * [AccessibilityBrowserMonitor] and [InterventionCoordinator], and schedules
- * the periodic daily streak evaluation worker after Hilt finishes field injection.
+ * [AccessibilityBrowserMonitor], [AccessibilityTamperGuard], and [InterventionCoordinator],
+ * and schedules the periodic daily streak evaluation worker after Hilt finishes field injection.
  */
 @HiltAndroidApp
 class DigitalDisciplineApplication : Application(), Configuration.Provider {
@@ -38,6 +39,9 @@ class DigitalDisciplineApplication : Application(), Configuration.Provider {
     lateinit var accessibilityBrowserMonitorProvider: Provider<AccessibilityBrowserMonitor>
 
     @Inject
+    lateinit var accessibilityTamperGuardProvider: Provider<AccessibilityTamperGuard>
+
+    @Inject
     lateinit var localInterventionBusProvider: Provider<LocalInterventionBus>
 
     @Inject
@@ -53,6 +57,7 @@ class DigitalDisciplineApplication : Application(), Configuration.Provider {
         super.onCreate()
         localInterventionBusProvider.get().registerListener(interventionCoordinatorProvider.get())
         CoachAccessibilityService.registerListener(accessibilityBrowserMonitorProvider.get())
+        CoachAccessibilityService.registerListener(accessibilityTamperGuardProvider.get())
         workSchedulerProvider.get().scheduleDailyStreakEvaluation()
     }
 }

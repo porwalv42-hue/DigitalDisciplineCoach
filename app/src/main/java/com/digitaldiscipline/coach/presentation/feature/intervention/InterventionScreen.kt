@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.digitaldiscipline.coach.R
 import com.digitaldiscipline.coach.domain.intervention.HealthyActionType
 import com.digitaldiscipline.coach.domain.intervention.InterventionContent
+import com.digitaldiscipline.coach.domain.intervention.InterventionReason
 import com.digitaldiscipline.coach.domain.model.DetectionSource
 import com.digitaldiscipline.coach.domain.model.Quote
 import com.digitaldiscipline.coach.domain.model.QuoteCategory
@@ -94,12 +95,31 @@ fun InterventionScreen(
         ) {
             // Top calm header & nature grounding message
             Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                val isShieldBlock = content.reason == InterventionReason.UNINSTALL_SHIELD
+                val badgeText = when {
+                    content.isPreviewMode -> stringResource(id = R.string.intervention_badge_preview)
+                    isShieldBlock -> stringResource(id = R.string.intervention_badge_shield)
+                    else -> stringResource(id = R.string.intervention_badge_active)
+                }
+                val headlineText = if (isShieldBlock) {
+                    stringResource(id = R.string.intervention_shield_headline)
+                } else {
+                    stringResource(id = R.string.intervention_headline)
+                }
+                val subtitleText = when {
+                    isShieldBlock && !content.nextDisableWindowLabel.isNullOrBlank() ->
+                        stringResource(
+                            id = R.string.intervention_shield_subtitle_with_window,
+                            content.nextDisableWindowLabel,
+                        )
+                    isShieldBlock ->
+                        stringResource(id = R.string.intervention_shield_subtitle_default)
+                    else ->
+                        stringResource(id = R.string.intervention_subtitle)
+                }
+
                 CoachStatusPill(
-                    text = if (content.isPreviewMode) {
-                        stringResource(id = R.string.intervention_badge_preview)
-                    } else {
-                        stringResource(id = R.string.intervention_badge_active)
-                    },
+                    text = badgeText,
                     iconRes = R.drawable.ic_shield_calm,
                     contentDescription = stringResource(id = R.string.cd_protection_icon),
                     containerColor = extendedColors.onHero.copy(alpha = 0.18f),
@@ -108,12 +128,12 @@ fun InterventionScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     Text(
-                        text = stringResource(id = R.string.intervention_headline),
+                        text = headlineText,
                         style = MaterialTheme.typography.headlineMedium,
                         color = extendedColors.onHero,
                     )
                     Text(
-                        text = stringResource(id = R.string.intervention_subtitle),
+                        text = subtitleText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = extendedColors.onHeroMuted,
                     )

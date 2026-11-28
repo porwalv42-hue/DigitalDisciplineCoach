@@ -19,6 +19,7 @@ data class UserPreferences(
     val lastDisabledAtEpochMillis: Long? = null,
     val onboardingCompleted: Boolean = false,
     val detectionEventRetentionDays: Int = DEFAULT_DETECTION_RETENTION_DAYS,
+    val isStrictUninstallShieldEnabled: Boolean = true,
 ) {
     companion object {
         const val MIN_DETECTION_RETENTION_DAYS: Int = 1

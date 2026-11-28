@@ -36,12 +36,14 @@ class UserPreferencesDataSourceTest {
         assertNull(initial.protectionEnabledAtEpochMillis)
         assertFalse(initial.onboardingCompleted)
         assertEquals(UserPreferences.DEFAULT_DETECTION_RETENTION_DAYS, initial.detectionEventRetentionDays)
+        assertTrue(initial.isStrictUninstallShieldEnabled)
 
         // Write updates
         dataSource.setThemePreference(AppThemePreference.DARK)
         dataSource.setProtectionEnabledFlag(enabled = true, timestampEpochMillis = 1_000L)
         dataSource.setOnboardingCompleted(true)
         dataSource.setDetectionEventRetentionDays(365) // should clamp to MAX (90)
+        dataSource.setStrictUninstallShieldEnabled(false)
 
         val updated = dataSource.getPreferences()
         assertEquals(AppThemePreference.DARK, updated.themePreference)
@@ -49,6 +51,7 @@ class UserPreferencesDataSourceTest {
         assertEquals(1_000L, updated.protectionEnabledAtEpochMillis)
         assertTrue(updated.onboardingCompleted)
         assertEquals(UserPreferences.MAX_DETECTION_RETENTION_DAYS, updated.detectionEventRetentionDays)
+        assertFalse(updated.isStrictUninstallShieldEnabled)
 
         // Disable preserves enabledAt and sets lastDisabledAt
         dataSource.setProtectionEnabledFlag(enabled = false, timestampEpochMillis = 2_000L)

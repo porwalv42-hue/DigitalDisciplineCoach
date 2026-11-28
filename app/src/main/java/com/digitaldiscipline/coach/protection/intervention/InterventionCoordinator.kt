@@ -4,7 +4,9 @@ import android.content.Context
 import com.digitaldiscipline.coach.core.common.ApplicationScope
 import com.digitaldiscipline.coach.domain.detection.TriggeredIntervention
 import com.digitaldiscipline.coach.domain.intervention.InterventionContent
+import com.digitaldiscipline.coach.domain.intervention.InterventionReason
 import com.digitaldiscipline.coach.domain.model.AppThemePreference
+import com.digitaldiscipline.coach.domain.protection.tamper.TamperAttemptCategory
 import com.digitaldiscipline.coach.domain.repository.UserPreferencesRepository
 import com.digitaldiscipline.coach.domain.usecase.PrepareInterventionContentUseCase
 import com.digitaldiscipline.coach.presentation.feature.intervention.InterventionActivity
@@ -14,6 +16,9 @@ import com.digitaldiscipline.coach.protection.detection.LocalInterventionBus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -71,6 +76,55 @@ class InterventionCoordinator @Inject constructor(
             // Step 3: Graceful full-screen Activity fallback if overlay permission isn't granted
             if (!displayedAsOverlay) {
                 launchActivityFallback(intervention)
+            }
+        }
+    }
+
+    /**
+     * Triggered by [AccessibilityTamperGuard] when an unauthorized uninstall, force-stop,
+     * safeguard-revocation, or clock-change attempt is blocked outside the Wednesday window.
+     */
+    fun onTamperAttemptBlocked(
+        category: TamperAttemptCategory,
+        nextWindowStart: ZonedDateTime,
+    ) {
+        sessionInterruptionController.interruptBrowsingSession()
+
+        val nextWindowLabel = nextWindowStart.format(
+            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT),
+        )
+
+        applicationScope.launch {
+            val content = prepareInterventionContentUseCase(
+                isPreviewMode = false,
+                reason = InterventionReason.UNINSTALL_SHIELD,
+                tamperCategory = category,
+                nextDisableWindowLabel = nextWindowLabel,
+            )
+            currentOverlayContent = content
+
+            val themeMode = userPreferencesRepository
+                .getPreferences()
+                .themePreference
+                .toThemeMode()
+
+            val displayedAsOverlay = overlayManager.showOverlay(
+                initialContent = content,
+                themeMode = themeMode,
+                onAnotherReflection = ::refreshOverlayQuote,
+                onReturnToHome = ::dismissOverlayToDeviceHome,
+                onOpenCoachHome = ::dismissOverlayToCoachHome,
+            )
+
+            if (!displayedAsOverlay) {
+                val intent = InterventionActivity.createIntent(
+                    context = context,
+                    isPreviewMode = false,
+                    reason = InterventionReason.UNINSTALL_SHIELD,
+                    tamperCategory = category,
+                    nextDisableWindowLabel = nextWindowLabel,
+                )
+                runCatching { context.startActivity(intent) }
             }
         }
     }
