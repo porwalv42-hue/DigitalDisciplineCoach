@@ -19,6 +19,8 @@ Create the complete Android project foundation.
 Requirements:
 
 - Create Android application
+- Set minimum SDK to API 31 (Android 12)
+- Set target SDK and compile SDK to API 36 (Android 16)
 - Configure Gradle
 - Configure Kotlin
 - Configure Jetpack Compose
@@ -84,6 +86,12 @@ Support storage for:
 - Streak data
 - Protection status
 - Disable history
+
+Data-layer requirements:
+
+- Keep browsing URLs and detected-content events on-device.
+- Do not enable analytics or cloud synchronization.
+- Document retention and deletion behavior for all stored data.
 
 Create:
 
@@ -187,7 +195,10 @@ Requirements:
 Allowed disable window:
 
 - Wednesday
-- 10:00 to 16:00
+- 10:00 inclusive through 16:00 exclusive
+- Device-local time zone
+- Hide the disable option outside the window
+- Re-evaluate the window when the UI resumes, not only at app launch
 
 Outside window:
 

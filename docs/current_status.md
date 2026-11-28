@@ -72,6 +72,9 @@ None
 - New repository.
 - Android application only.
 - Kotlin + Jetpack Compose.
+- Minimum SDK: Android 12 (API 31).
+- Target SDK: Android 16 (API 36).
+- Compile SDK: Android 16 (API 36).
 - No backend.
 - Adult-content detection initially based on local methods.
 - Future AI classification may be added later.

@@ -29,8 +29,10 @@ The application should:
 - Protection mode can be enabled.
 - Protection mode can be disabled only during:
     - Wednesday
-    - Between 10:00 and 16:00
+    - Between 10:00 and 16:00, in the device's local time zone
+    - The window is inclusive at 10:00 and exclusive at 16:00
 - Disable option must remain hidden outside the allowed time window.
+- All time checks must use the current local device clock.
 
 ## Disable Flow
 
@@ -82,7 +84,12 @@ Track:
 Definition:
 
 - A streak day is a day without disabling protection.
+- Explicitly detected or blocked adult-content attempts do not reset the streak unless the user also disables protection.
+- This definition will not count detected browsing attempts as a relapse.
 - Statistics survive app restarts.
+- Protection status, streak data, disable history, preferences, and quotes are stored locally.
+- Browsing URLs and detected-content events must not leave the device.
+- No analytics or cloud synchronization is enabled in the initial implementation.
 
 ## Motivational Quotes
 
@@ -164,7 +171,10 @@ Background Tasks:
 - WorkManager
 
 Build:
-- Latest stable Android SDK
+- Android 12 (API 31) minimum SDK
+- Target SDK: API 36 (Android 16)
+- Compile SDK: API 36 (Android 16)
+- SDK version choices must be recorded in `current_status.md` and architecture documentation
 
 ---
 
