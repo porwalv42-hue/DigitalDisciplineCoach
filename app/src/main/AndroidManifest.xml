@@ -4,10 +4,15 @@
 
     <!--
         Local-first privacy policy:
-        - No INTERNET permission is requested in the foundation phase.
+        - No INTERNET permission is requested.
         - Cloud backup and device transfer are explicitly disabled so sensitive local data
-          (protection state, streak records, and future detection logs) never leaves the device.
+          (protection state, streak records, and detection logs) never leaves the device.
+        - Only official, non-root Android safeguard permissions are declared.
     -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".DigitalDisciplineApplication"
         android:allowBackup="false"
@@ -28,6 +33,47 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Device Admin receiver providing optional uninstall-friction accountability -->
+        <receiver
+            android:name=".protection.admin.CoachDeviceAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:exported="true"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- On-device Accessibility Service foundation for browser/window monitoring -->
+        <service
+            android:name=".protection.accessibility.CoachAccessibilityService"
+            android:exported="true"
+            android:label="@string/accessibility_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Local boot/upgrade receiver re-ensuring WorkManager daily streak schedules -->
+        <receiver
+            android:name=".protection.boot.ProtectionBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!--
             Disable WorkManager's automatic startup initializer because DigitalDisciplineApplication

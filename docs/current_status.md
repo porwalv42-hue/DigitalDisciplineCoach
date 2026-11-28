@@ -2,13 +2,13 @@
 
 ## Project Stage
 
-Prompt 03 Completed — Data Layer and Persistence
+Prompt 07 Completed — Disable Window and Motivational Flow
 
 ---
 
 ## Overall Progress
 
-3 / 10 Sequential Prompts Completed
+7 / 10 Sequential Prompts Completed
 
 ---
 
@@ -52,6 +52,51 @@ Prompt 03 Completed — Data Layer and Persistence
   - JVM unit tests (`CoachTypeConvertersTest`, `DomainSanitizerTest`, `PersistenceMappersTest`, `UserPreferencesDataSourceTest`, `PersistenceRepositoriesTest`, `MainViewModelTest`) and Room in-memory instrumented test (`DigitalDisciplineDatabaseTest`)
   - Data model, privacy guarantees, and explicit retention & deletion policies documented in `docs/data_model.md`
 
+- **Prompt 04 — Motivational Content System**:
+  - Bundled **100 curated, calm, shame-free motivational reflections** in Android repository resources (`app/src/main/res/raw/quotes_catalog.json`), evenly distributed across all 5 categories (**20 each** for `Discipline`, `Health`, `Mental Peace`, `Relationships`, `Self Respect`)
+  - Zero-dependency RFC-8259 JSON parser (`QuoteCatalogParser`) and `ResourceQuoteCatalogDataSource` implementing pure domain `QuoteCatalogProvider` bound via Hilt (`RepositoryModule`)
+  - Pure domain Quote Engine:
+    - `EnsureQuotesSeededUseCase` (mutex-guarded idempotent seeding into Room `quotes` table)
+    - `QuoteSelector` (least-recently-shown + non-repeating random selection + multi-quote `pickDistinctQuotes` ready for Prompt 07's 3-screen disable flow)
+    - `GetRandomQuoteUseCase` (auto-seeding, category filtering, display-timestamp tracking via `ClockProvider`)
+    - `ObserveQuotesUseCase` (reactive `Flow<List<Quote>>` observation)
+  - Extended `QuoteDao` and `QuoteRepository` with `getAll()` / `getByCategory()` / `getQuotes(category)` while preserving all Prompt 03 contracts
+  - Live Home UI integration (`HomeViewModel`, `HomeScreen`, `QuoteComponents`, `ic_refresh.xml`, `ic_library.xml`): category `FilterChip` bar (`All` + 5 categories), animated `DailyReflectionCard`, non-repeating **New reflection** action, and **Browse library** Material 3 `ModalBottomSheet`
+  - Unit tests (`QuoteCatalogParserTest` verifying all 100 resource quotes + tone guardrails, `QuoteSelectorTest`, `QuoteEngineUseCasesTest`, updated `HomeViewModelTest`)
+  - Complete quotes architecture and catalog documented in `docs/quotes_catalog.md`
+
+- **Prompt 05 — Streak System**:
+  - Pure domain daily streak calculation engine (`StreakCalculator`) tracking **current streak**, **longest streak**, **streak start date**, **last evaluated date**, and **last relapse date**
+  - Enforces exact product rules: calendar days without disabling protection advance the streak; detected/blocked adult-content attempts never reset the streak; repeated same-day evaluations are idempotent; multi-day gaps reconcile cleanly against local disable history; backward clock shifts never corrupt recorded streaks
+  - Domain use cases: `EvaluateDailyStreakUseCase`, `ObserveStreakUseCase`, and `RecordStreakRelapseUseCase` (ready for Prompt 07's final disable action)
+  - Background daily evaluation worker (`DailyStreakWorker` via `@HiltWorker`) scheduled uniquely via `WorkScheduler.scheduleDailyStreakEvaluation()` (24-hour periodic work, `ExistingPeriodicWorkPolicy.KEEP`) inside `DigitalDisciplineApplication.onCreate()` using lazy `Provider<WorkScheduler>` so `HiltWorkerFactory` always initializes safely before `WorkManager`
+  - Live Home Screen integration (`HomeViewModel` + `HomeScreen`): displays persisted **Current Streak**, **Longest Streak** (singular/plural day units), **Steady since** start date, and **Last reset** date, re-evaluating immediately on UI resume (`LifecycleResumeEffect` → `refreshOnResume()`)
+  - Unit tests (`StreakCalculatorTest`, `StreakUseCasesTest`, and updated `HomeViewModelTest`)
+  - Streak calculation rules, edge cases, and WorkManager scheduling documented in `docs/streak_system.md`
+
+- **Prompt 06 — Protection and Device Admin Foundation**:
+  - Pure domain protection architecture: `ProtectionPermissionState`, `SafeguardReadiness`, `ProtectionDashboardState`, `ProtectionReadinessEvaluator`, `ProtectionSystemInspector`, and use cases (`ObserveProtectionStatusUseCase`, `EnableProtectionUseCase`, `SyncProtectionCapabilitiesUseCase`)
+  - Android Device Admin setup: `CoachDeviceAdminReceiver` + minimal `res/xml/device_admin_policies.xml` (empty `<uses-policies />` — zero destructive wipe/lock policies) providing uninstall-friction accountability and a calm `onDisableRequested` reminder
+  - Android Accessibility Service foundation: `CoachAccessibilityService` + `res/xml/accessibility_service_config.xml` exposing reactive `isServiceConnected` state and modular `AccessibilityEventListener` registration ready for Prompt 08's content detection pipeline
+  - Permission management (`AndroidProtectionPermissionManager`, `ProtectionSystemIntents`, `ProtectionModule`) inspecting and launching official Android 12–16 system setup flows for Device Admin, Accessibility Service, Display Over Other Apps (`SYSTEM_ALERT_WINDOW`), Safeguard Notifications (`POST_NOTIFICATIONS` API 33+), and Unrestricted Battery Operation
+  - Non-exported `ProtectionBootReceiver` (`ACTION_BOOT_COMPLETED`, `ACTION_MY_PACKAGE_REPLACED`) keeping local WorkManager schedules active across reboots
+  - Protection Status Dashboard (`AppDestination.Protection`, `ProtectionViewModel`, `ProtectionScreen`) reachable from both **Home** and **Settings**, auto-refreshing live permissions on every UI resume, enabling protection mode locally while preserving Prompt 07's Wednesday disable-window guardrail
+  - Unit tests (`ProtectionReadinessEvaluatorTest`, `ProtectionUseCasesTest`, `ProtectionViewModelTest`, updated `HomeViewModelTest`, `SettingsViewModelTest`, `NavigationPolicyTest`)
+  - Protection architecture and Android platform limitations documented in `docs/protection_architecture.md`
+
+- **Prompt 07 — Disable Window and Motivational Flow**:
+  - Dedicated, separate pure-Kotlin time-condition files (`domain/protection/disablewindow/`) so developers can easily update and test disable-window schedules without touching UI or workflow logic:
+    - `DisableWindowSchedule.kt` (Wednesday, `10:00` inclusive – `16:00` exclusive default schedule)
+    - `DisableWindowStatus.kt` (typed evaluation snapshot with `currentWindowEnd` and `nextWindowStart`)
+    - `DisableTimeCondition.kt` (`DisableTimeCondition`, `AllowedDayOfWeekCondition`, `LocalTimeRangeCondition`)
+    - `DisableWindowEvaluator.kt` (evaluates device-local `ZonedDateTime` against schedule + custom conditions)
+    - `di/DisableWindowModule.kt` (single Hilt DI swap point for schedule & evaluator)
+  - Domain use cases: `EvaluateDisableWindowUseCase` and `CompleteProtectionDisableUseCase` (verifies all 3 steps + live window before writing `DisableHistoryRecord`, disabling protection across Room + DataStore, and resetting current streak while preserving longest streak via `RecordStreakRelapseUseCase`)
+  - Live resume re-evaluation (`LifecycleResumeEffect`) across **Protection Dashboard**, **Settings**, and **Disable Flow**; **Disable Protection** button is strictly hidden outside the allowed window
+  - 3-Screen Motivational Disable Flow (`AppDestination.DisableFlow`, `DisableFlowViewModel`, `DisableFlowScreen`) displaying 3 distinct motivational quotes (`GetRandomQuoteUseCase.selectDistinct(3)`), prominent **Continue Protection**, secondary **Disable Anyway** (Screens 1–2) and **Final Disable** (Screen 3), plus graceful mid-flow window-closure handling
+  - Unit tests (`DisableWindowEvaluatorTest`, `CompleteProtectionDisableUseCaseTest`, `DisableFlowViewModelTest`, updated `ProtectionViewModelTest`, `SettingsViewModelTest`, `NavigationPolicyTest`)
+  - Disable window configuration guide and 3-step workflow documented in `docs/disable_flow.md`
+
 ---
 
 ## Existing Architecture
@@ -60,26 +105,33 @@ Prompt 03 Completed — Data Layer and Persistence
 - **Packages under `com.digitaldiscipline.coach`**:
   - `core.common` (`AppDispatchers`, `AppResult`)
   - `core.time` (`ClockProvider`, `SystemClockProvider`)
-  - `domain.model` (`AppBuildInfo`, `QuoteCategory`, `Quote`, `StreakData`, `ProtectionStatus`, `DisableHistoryRecord`, `DetectionSource`, `DetectedContentEvent`, `AppThemePreference`, `UserPreferences`)
-  - `domain.repository` (`AppInfoRepository`, `QuoteRepository`, `StreakRepository`, `ProtectionRepository`, `DetectedEventRepository`, `UserPreferencesRepository`)
-  - `domain.usecase` (`UseCase`, `GetAppBuildInfoUseCase`)
+  - `domain.model` (`AppBuildInfo`, `QuoteCategory`, `Quote`, `StreakData`, `ProtectionStatus`, `ProtectionPermissionState`, `SafeguardReadiness`, `ProtectionDashboardState`, `DisableHistoryRecord`, `DetectionSource`, `DetectedContentEvent`, `AppThemePreference`, `UserPreferences`)
+  - `domain.protection` (`ProtectionReadinessEvaluator`, `disablewindow.DisableWindowSchedule`, `disablewindow.DisableWindowStatus`, `disablewindow.DisableTimeCondition`, `disablewindow.DisableWindowEvaluator`)
+  - `domain.quotes` (`QuoteSelector`)
+  - `domain.streak` (`StreakCalculator`)
+  - `domain.repository` (`AppInfoRepository`, `QuoteCatalogProvider`, `QuoteRepository`, `StreakRepository`, `ProtectionRepository`, `ProtectionSystemInspector`, `DetectedEventRepository`, `UserPreferencesRepository`)
+  - `domain.usecase` (`UseCase`, `GetAppBuildInfoUseCase`, `EnsureQuotesSeededUseCase`, `GetRandomQuoteUseCase`, `ObserveQuotesUseCase`, `EvaluateDailyStreakUseCase`, `ObserveStreakUseCase`, `RecordStreakRelapseUseCase`, `ObserveProtectionStatusUseCase`, `EnableProtectionUseCase`, `SyncProtectionCapabilitiesUseCase`, `EvaluateDisableWindowUseCase`, `CompleteProtectionDisableUseCase`)
   - `data.local.db` (`DatabaseConfig`, `DigitalDisciplineDatabase`, `converter.CoachTypeConverters`, `entity.*`, `dao.*`)
   - `data.local.preferences` (`PreferencesConfig`, `UserPreferencesDataSource`)
   - `data.local.privacy` (`DomainSanitizer`)
+  - `data.local.quotes` (`QuoteCatalogParser`, `ResourceQuoteCatalogDataSource`)
   - `data.mapper` (`Mapper`, `PersistenceMappers`)
   - `data.repository` (`AppInfoRepositoryImpl`, `QuoteRepositoryImpl`, `StreakRepositoryImpl`, `ProtectionRepositoryImpl`, `DetectedEventRepositoryImpl`, `UserPreferencesRepositoryImpl`)
-  - `di` (`CoroutineModule`, `TimeModule`, `DataStoreModule`, `DatabaseModule`, `WorkManagerModule`, `RepositoryModule`)
-  - `worker` (`WorkNames`, `WorkScheduler`, `DefaultWorkScheduler`)
+  - `protection` (`admin.CoachDeviceAdminReceiver`, `accessibility.AccessibilityEventListener`, `accessibility.CoachAccessibilityService`, `permission.AndroidProtectionPermissionManager`, `permission.ProtectionSystemIntents`, `boot.ProtectionBootReceiver`)
+  - `di` (`CoroutineModule`, `TimeModule`, `DataStoreModule`, `DatabaseModule`, `WorkManagerModule`, `RepositoryModule`, `ProtectionModule`, `DisableWindowModule`)
+  - `worker` (`WorkNames`, `WorkScheduler`, `DefaultWorkScheduler`, `DailyStreakWorker`)
   - `presentation` (`MainActivity`, `MainViewModel`)
   - `presentation.common` (`UiState`, `UiIntent`, `UiEvent`)
   - `presentation.theme` (`ThemeMode`, `Color`, `Type`, `Shape`, `Theme`)
-  - `presentation.components` (`MountainBackdrop`, `CoachComponents`)
+  - `presentation.components` (`MountainBackdrop`, `CoachComponents`, `QuoteComponents`)
   - `presentation.navigation` (`AppDestination`, `TopLevelDestination`, `NavigationPolicy`, `CoachAppShell`, `AppNavHost`)
   - `presentation.feature.foundation` (`FoundationViewModel`, `FoundationScreen` — preserved from Prompt 01)
   - `presentation.feature.splash` (`SplashViewModel`, `SplashScreen`)
   - `presentation.feature.home` (`HomeViewModel`, `HomeScreen`)
+  - `presentation.feature.protection` (`ProtectionViewModel`, `ProtectionScreen`)
+  - `presentation.feature.disableflow` (`DisableFlowViewModel`, `DisableFlowScreen`)
   - `presentation.feature.settings` (`SettingsViewModel`, `SettingsScreen`)
-- **Detailed design**: See `docs/architecture.md`, `docs/ui_design.md`, and `docs/data_model.md`
+- **Detailed design**: See `docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/quotes_catalog.md`, `docs/streak_system.md`, `docs/protection_architecture.md`, and `docs/disable_flow.md`
 
 ---
 
@@ -97,20 +149,28 @@ Prompt 03 Completed — Data Layer and Persistence
 - `docs/architecture.md`
 - `docs/ui_design.md`
 - `docs/data_model.md`
+- `docs/quotes_catalog.md`
+- `docs/streak_system.md`
+- `docs/protection_architecture.md`
+- `docs/disable_flow.md`
 
 ---
 
 ## Build Status
 
-**Pending local Gradle verification for Prompt 03** (Prompts 01–02 verified building an APK on `master` at commit `42ba674`; Prompt 03 static verification passed, Gradle compile not executed in sandbox)
+**Pending local Gradle verification for Prompts 03–07** (Prompts 01–02 verified building an APK on `master` at commit `42ba674`; Prompts 03–07 static verification passed, Gradle compile not executed in sandbox)
 
 - **Why Gradle was not executed here**: The sandbox container has no installed JDK or Android SDK and blocks outbound access to `services.gradle.org`, `dl.google.com`, and Maven Central.
-- **Static checks completed (Prompts 01, 02, and 03)**:
+- **Static checks completed (Prompts 01–07)**:
+  - Validated separated disable-window time-condition files (`DisableWindowSchedule`, `DisableWindowStatus`, `DisableTimeCondition`, `DisableWindowEvaluator`, `DisableWindowModule`), resume re-evaluation hooks, hidden-outside-window gating, and 3-step `DisableFlowViewModel`/`DisableFlowScreen`.
+  - Validated `AndroidManifest.xml` declarations for `CoachDeviceAdminReceiver` (`BIND_DEVICE_ADMIN`), `CoachAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE`), `ProtectionBootReceiver` (`exported="false"`), and XML meta-data (`device_admin_policies.xml`, `accessibility_service_config.xml`).
+  - Validated `StreakCalculator`, daily streak use cases, `@HiltWorker` (`DailyStreakWorker`), `Provider<WorkScheduler>` safe initialization order in `DigitalDisciplineApplication`, and Home streak bindings.
+  - Validated `app/src/main/res/raw/quotes_catalog.json` (100 valid JSON entries, 20 per category, 100% unique texts, zero shame/guilt/fear-based terms) and parity with `docs/quotes_catalog.md`.
   - Validated all Room `@Entity`, `@ColumnInfo`, `@Index`, `@TypeConverter`, `@Dao` SQL table/column/parameter bindings, and `@Database` declarations for Room `2.8.5` + KSP2 compatibility.
-  - Verified Clean Architecture purity: zero `android.*`, `androidx.*`, Room, or DataStore imports inside `domain/`.
-  - Verified Hilt `@Provides` / `@Binds` completeness across `DatabaseModule`, `DataStoreModule`, `RepositoryModule`, and `MainViewModel`.
+  - Verified Clean Architecture purity: zero `android.*`, `androidx.*`, Room, DataStore, or `protection.*` imports inside `domain/`.
+  - Verified Hilt `@Provides` / `@Binds` completeness across all modules, ViewModels, workers, and receivers.
   - Verified privacy invariants: no `INTERNET` permission, no analytics/cloud SDKs, `allowBackup="false"`, API 31+ extraction exclusions, and `DomainSanitizer` URL stripping on write.
-  - Verified Kotlin package declarations, imports, XML resources, and `git status -u` parity against `docs/current_status.md`.
+  - Verified Kotlin package declarations, project imports, `R.string.*`/`R.drawable.*`/`R.raw.*`/`@xml/*` references, XML resources, and `git status -u` parity against `docs/current_status.md`.
 - **Command to verify locally on a machine with JDK 17+ and Android SDK 36**:
   ```bash
   ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
@@ -125,10 +185,10 @@ Prompt 03 Completed — Data Layer and Persistence
 | 01 | Completed |
 | 02 | Completed |
 | 03 | Completed |
-| 04 | Pending |
-| 05 | Pending |
-| 06 | Pending |
-| 07 | Pending |
+| 04 | Completed |
+| 05 | Completed |
+| 06 | Completed |
+| 07 | Completed |
 | 08 | Pending |
 | 09 | Pending |
 | 10 | Pending |
@@ -154,8 +214,14 @@ Prompt 03 Completed — Data Layer and Persistence
 - `domain` uses pure `AppThemePreference` mapped to `presentation.theme.ThemeMode` in `MainViewModel` to maintain strict inward Clean Architecture dependency rules without breaking Prompt 02 UI contracts.
 - Room database uses non-destructive migrations (`fallbackToDestructiveMigration` intentionally omitted) so user streaks and protection records survive upgrades.
 - Detected-content events retain only normalized hostnames (never raw URLs/queries) for a bounded local window (default 30 days, configurable `1..90` days) and never reset user streaks.
+- All 100 motivational reflections are bundled in `app/src/main/res/raw/quotes_catalog.json` and parsed via a zero-dependency pure-Kotlin parser (`QuoteCatalogParser`) to preserve the verified Gradle dependency set and ensure identical behavior in Android runtime and JVM unit tests.
+- All quotes use original, calm, shame-free Digital Discipline Coach reflections (no unverified historical attributions).
+- Streak counting treats the first clean calendar day (with no disable event on that date) as Day 1, advances inclusively by device-local calendar days without disabling protection, resets to 0 on an explicit disable event (preserving `longestStreakDays`), and recovers to Day 1 on the next clean calendar day.
+- `DigitalDisciplineApplication` injects `Provider<WorkScheduler>` lazily so `HiltWorkerFactory` is always initialized before `WorkManager` resolves `workManagerConfiguration`.
+- Protection safeguards rely solely on official non-root Android APIs (empty Device Admin `<uses-policies />`, local Accessibility Service, `SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS` on API 33+, standard battery optimization settings list — omitting Play-restricted `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`).
+- Disable-window time conditions are intentionally isolated in separate pure-Kotlin files (`domain/protection/disablewindow/*` + `di/DisableWindowModule.kt`) so developers can update allowed days/hours or compose custom predicates and unit-test them directly without modifying UI or workflow code.
 - No backend, no cloud sync, no analytics; all data remains strictly local on-device (`allowBackup="false"` and explicit API 31+ extraction exclusions).
-- All documentation markdown files live under `docs/` (`docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/current_status.md`, etc.).
+- All documentation markdown files live under `docs/` (`docs/architecture.md`, `docs/ui_design.md`, `docs/data_model.md`, `docs/quotes_catalog.md`, `docs/streak_system.md`, `docs/protection_architecture.md`, `docs/disable_flow.md`, `docs/current_status.md`, etc.).
 
 ---
 
@@ -321,6 +387,146 @@ Prompt 03 Completed — Data Layer and Persistence
 
 ---
 
+## Created Files (Prompt 04)
+
+- `app/src/main/res/raw/quotes_catalog.json`
+- `app/src/main/res/drawable/ic_refresh.xml`
+- `app/src/main/res/drawable/ic_library.xml`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/QuoteCatalogProvider.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/quotes/QuoteSelector.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/EnsureQuotesSeededUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/GetRandomQuoteUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/ObserveQuotesUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/quotes/QuoteCatalogParser.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/quotes/ResourceQuoteCatalogDataSource.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/components/QuoteComponents.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/data/local/quotes/QuoteCatalogParserTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/quotes/QuoteSelectorTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/QuoteEngineUseCasesTest.kt`
+- `docs/quotes_catalog.md`
+
+---
+
+## Modified Files (Prompt 04)
+
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/db/dao/QuoteDao.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/QuoteRepository.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/repository/QuoteRepositoryImpl.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/di/RepositoryModule.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/home/HomeViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/home/HomeScreen.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/data/repository/PersistenceRepositoriesTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/home/HomeViewModelTest.kt`
+- `docs/current_status.md`
+
+---
+
+## Created Files (Prompt 05)
+
+- `app/src/main/java/com/digitaldiscipline/coach/domain/streak/StreakCalculator.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/EvaluateDailyStreakUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/ObserveStreakUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/RecordStreakRelapseUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/worker/DailyStreakWorker.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/streak/StreakCalculatorTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/StreakUseCasesTest.kt`
+- `docs/streak_system.md`
+
+---
+
+## Modified Files (Prompt 05)
+
+- `app/src/main/java/com/digitaldiscipline/coach/DigitalDisciplineApplication.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/worker/WorkScheduler.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/home/HomeViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/home/HomeScreen.kt`
+- `app/src/main/res/values/strings.xml`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/home/HomeViewModelTest.kt`
+- `docs/current_status.md`
+
+---
+
+## Created Files (Prompt 06)
+
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/ProtectionPermissionState.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/ProtectionDashboardState.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/protection/ProtectionReadinessEvaluator.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/ProtectionSystemInspector.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/ObserveProtectionStatusUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/EnableProtectionUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/SyncProtectionCapabilitiesUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/admin/CoachDeviceAdminReceiver.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/accessibility/AccessibilityEventListener.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/accessibility/CoachAccessibilityService.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/permission/AndroidProtectionPermissionManager.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/permission/ProtectionSystemIntents.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/boot/ProtectionBootReceiver.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/di/ProtectionModule.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionScreen.kt`
+- `app/src/main/res/xml/device_admin_policies.xml`
+- `app/src/main/res/xml/accessibility_service_config.xml`
+- `app/src/main/res/drawable/ic_arrow_back.xml`
+- `app/src/main/res/drawable/ic_check_circle.xml`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/protection/ProtectionReadinessEvaluatorTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/ProtectionUseCasesTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionViewModelTest.kt`
+- `docs/protection_architecture.md`
+
+---
+
+## Modified Files (Prompt 06)
+
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/navigation/AppDestination.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/navigation/AppNavHost.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/home/HomeViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/home/HomeScreen.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/settings/SettingsViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/settings/SettingsScreen.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/home/HomeViewModelTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/settings/SettingsViewModelTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/navigation/NavigationPolicyTest.kt`
+- `docs/current_status.md`
+
+---
+
+## Created Files (Prompt 07)
+
+- `app/src/main/java/com/digitaldiscipline/coach/domain/protection/disablewindow/DisableWindowSchedule.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/protection/disablewindow/DisableWindowStatus.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/protection/disablewindow/DisableTimeCondition.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/protection/disablewindow/DisableWindowEvaluator.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/di/DisableWindowModule.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/EvaluateDisableWindowUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/CompleteProtectionDisableUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/disableflow/DisableFlowViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/disableflow/DisableFlowScreen.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/protection/disablewindow/DisableWindowEvaluatorTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/CompleteProtectionDisableUseCaseTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/disableflow/DisableFlowViewModelTest.kt`
+- `docs/disable_flow.md`
+
+---
+
+## Modified Files (Prompt 07)
+
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/navigation/AppDestination.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/navigation/AppNavHost.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionScreen.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/settings/SettingsViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/settings/SettingsScreen.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionViewModelTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/settings/SettingsViewModelTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/navigation/NavigationPolicyTest.kt`
+- `docs/current_status.md`
+
+---
+
 ## Next Prompt
 
-Prompt 04
+Prompt 08

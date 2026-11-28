@@ -22,22 +22,41 @@
     <string name="home_greeting_evening">Good evening</string>
     <string name="home_hero_headline">Choose clarity and calm today</string>
     <string name="home_hero_subtitle">Small, consistent choices build lasting peace of mind.</string>
-    <string name="home_protection_pill_ready">Protection foundation ready</string>
+    <string name="home_protection_pill_ready">Protection ready to enable</string>
+    <string name="home_protection_pill_active">Protection active</string>
 
     <string name="home_section_reflection">Daily Reflection</string>
     <string name="home_reflection_placeholder_quote">Discipline is choosing what you want most over what you want right now.</string>
     <string name="home_reflection_placeholder_category">Self Respect • Preview</string>
+    <string name="home_quote_action_next">New reflection</string>
+    <string name="home_quote_action_browse">Browse library</string>
+    <string name="home_quote_library_count">%1$d reflections on device</string>
+    <string name="home_quote_sheet_title">Motivational Library</string>
+    <string name="home_quote_sheet_subtitle">Choose a reflection to bring calm focus to your day.</string>
+    <string name="home_quote_sheet_count_in_view">%1$d reflections</string>
+    <string name="quote_category_all">All</string>
+    <string name="quote_category_discipline">Discipline</string>
+    <string name="quote_category_health">Health</string>
+    <string name="quote_category_mental_peace">Mental Peace</string>
+    <string name="quote_category_relationships">Relationships</string>
+    <string name="quote_category_self_respect">Self Respect</string>
 
     <string name="home_section_consistency">Consistency</string>
     <string name="home_streak_current_label">Current Streak</string>
     <string name="home_streak_longest_label">Longest Streak</string>
     <string name="home_streak_placeholder_value">--</string>
+    <string name="home_streak_day_unit">day</string>
     <string name="home_streak_days_unit">days</string>
-    <string name="home_streak_helper_note">Every steady day counts forward. Streak tracking connects in upcoming modules.</string>
+    <string name="home_streak_started_label">Steady since</string>
+    <string name="home_streak_fresh_start">Ready for a fresh day</string>
+    <string name="home_streak_last_relapse_label">Last reset</string>
+    <string name="home_streak_no_relapse">None recorded</string>
+    <string name="home_streak_helper_note">Every calendar day without disabling protection counts forward. Blocked attempts never reset your streak.</string>
 
     <string name="home_section_overview">Your Space</string>
     <string name="home_card_protection_title">Protection Dashboard</string>
-    <string name="home_card_protection_subtitle">Device safeguards and calm blocking interventions will appear here.</string>
+    <string name="home_card_protection_subtitle">Configure Device Admin, Accessibility, and enable protection.</string>
+    <string name="home_card_protection_active_subtitle">Protection is enabled. Tap to review device safeguards and permissions.</string>
     <string name="home_card_privacy_title">Private by Design</string>
     <string name="home_card_privacy_subtitle">All quotes, streaks, and settings stay strictly on your device.</string>
     <string name="home_action_open_settings">Manage Appearance &amp; Settings</string>
@@ -54,10 +73,12 @@
     <string name="settings_theme_dark">Dark</string>
 
     <string name="settings_section_protection">Protection &amp; Guardrails</string>
-    <string name="settings_protection_status_title">Protection Controls</string>
-    <string name="settings_protection_status_subtitle">Enable device safeguards and monitor permissions (upcoming).</string>
+    <string name="settings_protection_status_title">Protection Dashboard</string>
+    <string name="settings_protection_status_subtitle">Enable protection and configure Device Admin &amp; Accessibility safeguards.</string>
+    <string name="settings_protection_status_active_subtitle">Protection enabled • Tap to review safeguard readiness.</string>
     <string name="settings_disable_window_title">Intentional Disable Window</string>
-    <string name="settings_disable_window_subtitle">Wednesdays, 10:00 – 16:00 local time (upcoming).</string>
+    <string name="settings_disable_window_subtitle">Wednesdays, 10:00 – 16:00 local time • Currently closed.</string>
+    <string name="settings_disable_window_open_subtitle">Window open now until 16:00 local time • Tap to open Protection Dashboard.</string>
     <string name="settings_detection_title">Content Detection</string>
     <string name="settings_detection_subtitle">Local domain matching and calm full-screen interventions (upcoming).</string>
 
@@ -71,6 +92,59 @@
     <string name="settings_about_sdk_title">Android Compatibility</string>
     <string name="settings_about_sdk_value">Android 12+ (min SDK %1$d • target SDK %2$d)</string>
 
+    <!-- Protection & Device Admin Dashboard -->
+    <string name="protection_screen_title">Protection Dashboard</string>
+    <string name="protection_status_fully_active">Fully Protected</string>
+    <string name="protection_status_partially_active">Partially Active</string>
+    <string name="protection_status_setup_required">Setup Needed</string>
+    <string name="protection_status_inactive">Protection Paused</string>
+    <string name="protection_hero_active_title">Your calm safeguards are on</string>
+    <string name="protection_hero_active_subtitle">%1$d of %2$d Android safeguards configured on this device.</string>
+    <string name="protection_hero_inactive_title">Build calm digital boundaries</string>
+    <string name="protection_hero_inactive_subtitle">Enable protection mode and configure Android safeguards to support steady daily focus.</string>
+    <string name="protection_action_enable">Enable Protection</string>
+    <string name="protection_section_safeguards">Device Safeguards &amp; Permissions</string>
+    <string name="protection_badge_active">Active</string>
+    <string name="protection_badge_setup">Set up</string>
+    <string name="protection_item_device_admin_title">Uninstall Safeguard (Device Admin)</string>
+    <string name="protection_item_device_admin_subtitle">Adds an extra confirmation step before uninstalling the app. Requests zero wipe or lock policies.</string>
+    <string name="protection_item_accessibility_title">Browser Monitoring Service</string>
+    <string name="protection_item_accessibility_subtitle">On-device Accessibility Service foundation that enables local content detection.</string>
+    <string name="protection_item_overlay_title">Display Over Other Apps</string>
+    <string name="protection_item_overlay_subtitle">Allows calm full-screen reflections to open reliably when intervention is triggered.</string>
+    <string name="protection_item_notifications_title">Safeguard Notifications</string>
+    <string name="protection_item_notifications_subtitle">Supports local protection status notices on Android 13+ without telemetry.</string>
+    <string name="protection_item_battery_title">Unrestricted Battery Operation</string>
+    <string name="protection_item_battery_subtitle">Helps keep local safeguards running steadily without aggressive OS sleep.</string>
+    <string name="protection_section_accountability">Intentional Disable Policy</string>
+    <string name="protection_window_card_title">Wednesday 10:00 – 16:00 Local Time</string>
+    <string name="protection_window_card_subtitle">Once enabled, disabling protection is governed by the Wednesday accountability window and 3-step reflection flow.</string>
+    <string name="protection_window_open_subtitle">Allowed disable window is currently open until %1$s local time. Completing 3 reflection steps is required.</string>
+    <string name="protection_window_closed_next_subtitle">Disable option stays hidden outside the allowed window. Next window opens %1$s.</string>
+    <string name="protection_action_disable">Disable Protection</string>
+
+    <!-- 3-Screen Motivational Disable Flow -->
+    <string name="disable_flow_step_badge">Reflection %1$d of %2$d</string>
+    <string name="disable_flow_window_closed_badge">Window Closed</string>
+    <string name="disable_flow_step_1_title">Pause and reflect on your direction</string>
+    <string name="disable_flow_step_2_title">Honor the focus you are building</string>
+    <string name="disable_flow_step_3_title">One final calm check-in</string>
+    <string name="disable_flow_final_streak_note">Current steady streak: %1$d days. Disabling protection pauses safeguards and resets your current count while keeping your longest streak.</string>
+    <string name="disable_flow_action_continue_protection">Continue Protection</string>
+    <string name="disable_flow_action_disable_anyway">Disable Anyway</string>
+    <string name="disable_flow_action_final_disable">Final Disable</string>
+    <string name="disable_flow_window_closed_title">Disable window has closed</string>
+    <string name="disable_flow_window_closed_body">The Wednesday 10:00 – 16:00 local time window has ended, so your protection stays calmly active.</string>
+    <string name="protection_section_platform_notes">Platform Transparency</string>
+    <string name="protection_limitations_title">Non-Root Android Safeguards</string>
+    <string name="protection_limitations_subtitle">Uses only official Android APIs without root access. Users remain in ultimate control via Android System Settings, Safe Mode, or ADB.</string>
+    <string name="device_admin_label">Digital Discipline Coach Safeguard</string>
+    <string name="device_admin_description">Provides optional uninstall friction so your digital discipline commitments stay intentional.</string>
+    <string name="device_admin_activation_explanation">Activating Device Admin prevents accidental or impulsive uninstallation while requesting zero wipe or lock privileges.</string>
+    <string name="device_admin_disable_warning">Pausing uninstall protection lowers your guardrail. Take a calm breath and make sure this matches your long-term goal.</string>
+    <string name="accessibility_service_label">Digital Discipline Coach Monitor</string>
+    <string name="accessibility_service_description">Monitors foreground browser activity strictly on-device to trigger calm motivational interventions. No URLs or history ever leave your phone.</string>
+
     <!-- Accessibility Content Descriptions -->
     <string name="cd_app_emblem">Digital Discipline Coach mountain and sunrise emblem</string>
     <string name="cd_protection_icon">Protection status</string>
@@ -79,4 +153,7 @@
     <string name="cd_privacy_icon">On-device privacy</string>
     <string name="cd_appearance_icon">Appearance settings</string>
     <string name="cd_navigate_forward">Open</string>
+    <string name="cd_navigate_back">Navigate back</string>
+    <string name="cd_refresh_quote">Show another motivational quote</string>
+    <string name="cd_browse_quotes">Open motivational quote library</string>
 </resources>

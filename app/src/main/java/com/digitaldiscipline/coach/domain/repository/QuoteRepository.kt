@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 interface QuoteRepository {
     fun observeAllQuotes(): Flow<List<Quote>>
     fun observeQuotesByCategory(category: QuoteCategory): Flow<List<Quote>>
+    suspend fun getQuotes(category: QuoteCategory? = null): List<Quote>
     suspend fun getQuoteCount(): Int
     suspend fun getRandomQuote(category: QuoteCategory? = null): Quote?
     suspend fun seedQuotesIfAbsent(quotes: List<Quote>)

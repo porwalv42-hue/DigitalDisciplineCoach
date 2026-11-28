@@ -26,6 +26,14 @@ sealed interface AppDestination {
     data object Settings : AppDestination {
         override val route: String = "settings"
     }
+
+    data object Protection : AppDestination {
+        override val route: String = "protection"
+    }
+
+    data object DisableFlow : AppDestination {
+        override val route: String = "disable_flow"
+    }
 }
 
 /**

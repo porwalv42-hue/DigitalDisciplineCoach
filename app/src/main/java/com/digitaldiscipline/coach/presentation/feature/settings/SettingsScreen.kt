@@ -2,6 +2,7 @@ package com.digitaldiscipline.coach.presentation.feature.settings
 
 import android.content.res.Configuration
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.digitaldiscipline.coach.R
 import com.digitaldiscipline.coach.domain.model.AppBuildInfo
@@ -47,14 +49,22 @@ import com.digitaldiscipline.coach.presentation.theme.ThemeMode
 fun SettingsRoute(
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
+    onNavigateToProtection: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshOnResume()
+        onPauseOrDispose { }
+    }
+
     SettingsScreen(
         uiState = uiState,
         themeMode = themeMode,
         onThemeModeSelected = onThemeModeSelected,
+        onNavigateToProtection = onNavigateToProtection,
         modifier = modifier,
     )
 }
@@ -65,6 +75,7 @@ fun SettingsScreen(
     uiState: SettingsUiState,
     themeMode: ThemeMode,
     onThemeModeSelected: (ThemeMode) -> Unit,
+    onNavigateToProtection: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = CoachTheme.spacing
@@ -141,9 +152,18 @@ fun SettingsScreen(
                     Column {
                         CoachInfoRow(
                             title = stringResource(id = R.string.settings_protection_status_title),
-                            subtitle = stringResource(id = R.string.settings_protection_status_subtitle),
-                            iconRes = R.drawable.ic_shield_calm,
+                            subtitle = if (uiState.isProtectionEnabled) {
+                                stringResource(id = R.string.settings_protection_status_active_subtitle)
+                            } else {
+                                stringResource(id = R.string.settings_protection_status_subtitle)
+                            },
+                            iconRes = if (uiState.isProtectionEnabled) {
+                                R.drawable.ic_check_circle
+                            } else {
+                                R.drawable.ic_shield_calm
+                            },
                             iconContentDescription = stringResource(id = R.string.cd_protection_icon),
+                            modifier = Modifier.clickable(onClick = onNavigateToProtection),
                             iconContainerColor = extendedColors.calmSuccessContainer,
                             iconTint = extendedColors.onCalmSuccessContainer,
                             trailingContent = { UpcomingDisclosureIcon() },
@@ -154,9 +174,14 @@ fun SettingsScreen(
                         )
                         CoachInfoRow(
                             title = stringResource(id = R.string.settings_disable_window_title),
-                            subtitle = stringResource(id = R.string.settings_disable_window_subtitle),
+                            subtitle = if (uiState.isDisableWindowOpen) {
+                                stringResource(id = R.string.settings_disable_window_open_subtitle)
+                            } else {
+                                stringResource(id = R.string.settings_disable_window_subtitle)
+                            },
                             iconRes = R.drawable.ic_sun_streak,
                             iconContentDescription = stringResource(id = R.string.cd_streak_icon),
+                            modifier = Modifier.clickable(onClick = onNavigateToProtection),
                             iconContainerColor = extendedColors.sunlightContainer,
                             iconTint = extendedColors.onSunlightContainer,
                             trailingContent = { UpcomingDisclosureIcon() },
@@ -317,6 +342,7 @@ private fun SettingsScreenLightPreview() {
             ),
             themeMode = ThemeMode.LIGHT,
             onThemeModeSelected = {},
+            onNavigateToProtection = {},
         )
     }
 }
@@ -339,9 +365,11 @@ private fun SettingsScreenDarkPreview() {
                     deviceSdk = 36,
                     isDebugBuild = true,
                 ),
+                isProtectionEnabled = true,
             ),
             themeMode = ThemeMode.DARK,
             onThemeModeSelected = {},
+            onNavigateToProtection = {},
         )
     }
 }

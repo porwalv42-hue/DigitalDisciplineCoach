@@ -24,6 +24,15 @@ class QuoteRepositoryImpl @Inject constructor(
     override fun observeQuotesByCategory(category: QuoteCategory): Flow<List<Quote>> =
         quoteDao.observeByCategory(category).map { entities -> entities.map { it.toDomain() } }
 
+    override suspend fun getQuotes(category: QuoteCategory?): List<Quote> = withContext(ioDispatcher) {
+        val entities = if (category == null) {
+            quoteDao.getAll()
+        } else {
+            quoteDao.getByCategory(category)
+        }
+        entities.map { it.toDomain() }
+    }
+
     override suspend fun getQuoteCount(): Int = withContext(ioDispatcher) {
         quoteDao.getCount()
     }

@@ -18,6 +18,12 @@ interface QuoteDao {
     @Query("SELECT * FROM quotes WHERE category = :category ORDER BY id ASC")
     fun observeByCategory(category: QuoteCategory): Flow<List<QuoteEntity>>
 
+    @Query("SELECT * FROM quotes ORDER BY id ASC")
+    suspend fun getAll(): List<QuoteEntity>
+
+    @Query("SELECT * FROM quotes WHERE category = :category ORDER BY id ASC")
+    suspend fun getByCategory(category: QuoteCategory): List<QuoteEntity>
+
     @Query("SELECT COUNT(*) FROM quotes")
     suspend fun getCount(): Int
 

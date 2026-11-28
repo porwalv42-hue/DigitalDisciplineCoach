@@ -4,15 +4,17 @@ import android.app.Application
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.digitaldiscipline.coach.worker.WorkScheduler
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import javax.inject.Provider
 
 /**
  * Application entry point for Digital Discipline Coach.
  *
- * Configures Hilt dependency injection and provides an on-demand WorkManager
- * configuration backed by [HiltWorkerFactory] so background workers can receive
- * constructor-injected repositories and use cases.
+ * Configures Hilt dependency injection, provides an on-demand WorkManager
+ * configuration backed by [HiltWorkerFactory], and schedules the periodic
+ * local daily streak evaluation worker after Hilt finishes field injection.
  */
 @HiltAndroidApp
 class DigitalDisciplineApplication : Application(), Configuration.Provider {
@@ -20,9 +22,21 @@ class DigitalDisciplineApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
+    /**
+     * Injected lazily via [Provider] so [WorkManager.getInstance] is never invoked
+     * before [workerFactory] finishes initializing during [super.onCreate].
+     */
+    @Inject
+    lateinit var workSchedulerProvider: Provider<WorkScheduler>
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
             .setWorkerFactory(workerFactory)
             .setMinimumLoggingLevel(if (BuildConfig.DEBUG) Log.DEBUG else Log.INFO)
             .build()
+
+    override fun onCreate() {
+        super.onCreate()
+        workSchedulerProvider.get().scheduleDailyStreakEvaluation()
+    }
 }

@@ -208,6 +208,9 @@ class PersistenceRepositoriesTest {
         override fun observeAll(): Flow<List<QuoteEntity>> = quotes
         override fun observeByCategory(category: QuoteCategory): Flow<List<QuoteEntity>> =
             quotes.map { list -> list.filter { it.category == category } }
+        override suspend fun getAll(): List<QuoteEntity> = quotes.value
+        override suspend fun getByCategory(category: QuoteCategory): List<QuoteEntity> =
+            quotes.value.filter { it.category == category }
         override suspend fun getCount(): Int = quotes.value.size
         override suspend fun getRandomQuote(): QuoteEntity? = quotes.value.firstOrNull()
         override suspend fun getRandomQuoteByCategory(category: QuoteCategory): QuoteEntity? =
