@@ -127,6 +127,13 @@ Prompt 09 Completed — Full Screen Intervention Experience
   - Unit tests (`HealthyActionCatalogTest`, `PrepareInterventionContentUseCaseTest`, `InterventionViewModelTest`)
   - Visual, emotional, and Android 12–16 technical intervention architecture documented in `docs/intervention_design.md`
 
+- **Post-Prompt-09 Hardening — Strict Uninstall & Settings Tamper Shield**:
+  - Pure-Kotlin tamper policy (`domain/protection/tamper/TamperGuardModels.kt`, `TamperGuardPolicy.kt`) and `SetStrictUninstallShieldUseCase` guarding Package Installer uninstall dialogs, Device Admin deactivation, App Info / Force Stop / Clear Storage, Accessibility toggle-off, and System Date & Time outside the Wednesday `10:00–16:00` disable window while allowing initial safeguard setup (Overlay, Battery, Notifications, initial Device Admin activation)
+  - Persisted `isStrictUninstallShieldEnabled` preference in DataStore (`UserPreferences`, `UserPreferencesDataSource`, `UserPreferencesRepository`) locked ON while Protection Mode is active outside the Wednesday window
+  - On-device `AccessibilityTamperGuard` registered on `CoachAccessibilityService` in `DigitalDisciplineApplication`, navigating away immediately and triggering `InterventionCoordinator.onTamperAttemptBlocked` with calm full-screen motivational overlay (`InterventionReason.UNINSTALL_SHIELD`)
+  - Dedicated **Strict Uninstall Shield** section & lock-aware `Switch` on `ProtectionScreen` / `ProtectionViewModel`
+  - Unit tests (`TamperGuardPolicyTest`, `SetStrictUninstallShieldUseCaseTest`, updated `ProtectionViewModelTest` and `UserPreferencesDataSourceTest`) and updated `docs/protection_architecture.md`
+
 ---
 
 ## Existing Architecture
@@ -643,6 +650,42 @@ Prompt 09 Completed — Full Screen Intervention Experience
 - `app/src/main/java/com/digitaldiscipline/coach/DigitalDisciplineApplication.kt`
 - `app/src/main/java/com/digitaldiscipline/coach/protection/accessibility/CoachAccessibilityService.kt`
 - `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/detection/DetectionStatusScreen.kt`
+- `docs/current_status.md`
+
+## Created Files (Strict Uninstall Shield Enhancement)
+
+- `app/src/main/java/com/digitaldiscipline/coach/domain/protection/tamper/TamperGuardModels.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/protection/tamper/TamperGuardPolicy.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/SetStrictUninstallShieldUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/tamper/AccessibilityTamperGuard.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/protection/tamper/TamperGuardPolicyTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/SetStrictUninstallShieldUseCaseTest.kt`
+
+---
+
+## Modified Files (Strict Uninstall Shield Enhancement)
+
+- `app/src/main/java/com/digitaldiscipline/coach/DigitalDisciplineApplication.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/local/preferences/UserPreferencesDataSource.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/data/repository/UserPreferencesRepositoryImpl.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/intervention/InterventionModels.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/model/UserPreferences.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/repository/UserPreferencesRepository.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/domain/usecase/PrepareInterventionContentUseCase.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionActivity.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionScreen.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionScreen.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionViewModel.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/accessibility/CoachAccessibilityService.kt`
+- `app/src/main/java/com/digitaldiscipline/coach/protection/intervention/InterventionCoordinator.kt`
+- `app/src/main/res/values/strings.xml`
+- `app/src/test/java/com/digitaldiscipline/coach/data/local/preferences/UserPreferencesDataSourceTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/domain/usecase/EvaluateDetectedContentUseCaseTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/MainViewModelTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/intervention/InterventionViewModelTest.kt`
+- `app/src/test/java/com/digitaldiscipline/coach/presentation/feature/protection/ProtectionViewModelTest.kt`
+- `docs/protection_architecture.md`
 - `docs/current_status.md`
 
 ---

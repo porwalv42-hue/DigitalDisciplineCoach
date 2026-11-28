@@ -3,8 +3,10 @@ package com.digitaldiscipline.coach.presentation.feature.intervention
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.digitaldiscipline.coach.domain.intervention.InterventionContent
+import com.digitaldiscipline.coach.domain.intervention.InterventionReason
 import com.digitaldiscipline.coach.domain.model.AppThemePreference
 import com.digitaldiscipline.coach.domain.model.DetectionSource
+import com.digitaldiscipline.coach.domain.protection.tamper.TamperAttemptCategory
 import com.digitaldiscipline.coach.domain.repository.UserPreferencesRepository
 import com.digitaldiscipline.coach.domain.usecase.PrepareInterventionContentUseCase
 import com.digitaldiscipline.coach.presentation.common.UiState
@@ -51,6 +53,9 @@ class InterventionViewModel @Inject constructor(
         sanitizedDomain: String? = null,
         source: DetectionSource? = null,
         isPreviewMode: Boolean = false,
+        reason: InterventionReason = InterventionReason.ADULT_CONTENT,
+        tamperCategory: TamperAttemptCategory? = null,
+        nextDisableWindowLabel: String? = null,
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -58,6 +63,9 @@ class InterventionViewModel @Inject constructor(
                 sanitizedDomain = sanitizedDomain,
                 source = source,
                 isPreviewMode = isPreviewMode,
+                reason = reason,
+                tamperCategory = tamperCategory,
+                nextDisableWindowLabel = nextDisableWindowLabel,
             )
             _uiState.update {
                 it.copy(

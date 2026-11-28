@@ -14,5 +14,6 @@ interface UserPreferencesRepository {
     suspend fun setProtectionEnabledFlag(enabled: Boolean, timestampEpochMillis: Long)
     suspend fun setOnboardingCompleted(completed: Boolean)
     suspend fun setDetectionEventRetentionDays(retentionDays: Int)
+    suspend fun setStrictUninstallShieldEnabled(enabled: Boolean)
     suspend fun clearAllPreferences()
 }

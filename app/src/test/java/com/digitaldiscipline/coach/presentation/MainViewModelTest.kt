@@ -70,6 +70,9 @@ class MainViewModelTest {
         override suspend fun setDetectionEventRetentionDays(retentionDays: Int) {
             flow.value = flow.value.copy(detectionEventRetentionDays = retentionDays)
         }
+        override suspend fun setStrictUninstallShieldEnabled(enabled: Boolean) {
+            flow.value = flow.value.copy(isStrictUninstallShieldEnabled = enabled)
+        }
         override suspend fun clearAllPreferences() {
             flow.value = UserPreferences()
         }

@@ -12,7 +12,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.digitaldiscipline.coach.domain.intervention.InterventionReason
 import com.digitaldiscipline.coach.domain.model.DetectionSource
+import com.digitaldiscipline.coach.domain.protection.tamper.TamperAttemptCategory
 import com.digitaldiscipline.coach.presentation.theme.DigitalDisciplineCoachTheme
 import com.digitaldiscipline.coach.protection.detection.LocalInterventionBus
 import com.digitaldiscipline.coach.protection.intervention.SessionInterruptionController
@@ -83,11 +85,23 @@ class InterventionActivity : ComponentActivity() {
             runCatching { DetectionSource.valueOf(name) }.getOrNull()
         }
         val isPreview = sourceIntent?.getBooleanExtra(EXTRA_IS_PREVIEW, false) ?: false
+        val reasonName = sourceIntent?.getStringExtra(EXTRA_INTERVENTION_REASON)
+        val reason = reasonName?.let { name ->
+            runCatching { InterventionReason.valueOf(name) }.getOrNull()
+        } ?: InterventionReason.ADULT_CONTENT
+        val tamperName = sourceIntent?.getStringExtra(EXTRA_TAMPER_CATEGORY)
+        val tamperCategory = tamperName?.let { name ->
+            runCatching { TamperAttemptCategory.valueOf(name) }.getOrNull()
+        }
+        val nextWindowLabel = sourceIntent?.getStringExtra(EXTRA_NEXT_WINDOW_LABEL)
 
         viewModel.initialize(
             sanitizedDomain = domain,
             source = detectionSource,
             isPreviewMode = isPreview,
+            reason = reason,
+            tamperCategory = tamperCategory,
+            nextDisableWindowLabel = nextWindowLabel,
         )
     }
 
@@ -111,12 +125,18 @@ class InterventionActivity : ComponentActivity() {
         private const val EXTRA_SANITIZED_DOMAIN = "extra_sanitized_domain"
         private const val EXTRA_DETECTION_SOURCE = "extra_detection_source"
         private const val EXTRA_IS_PREVIEW = "extra_is_preview"
+        private const val EXTRA_INTERVENTION_REASON = "extra_intervention_reason"
+        private const val EXTRA_TAMPER_CATEGORY = "extra_tamper_category"
+        private const val EXTRA_NEXT_WINDOW_LABEL = "extra_next_window_label"
 
         fun createIntent(
             context: Context,
             sanitizedDomain: String? = null,
             source: DetectionSource? = null,
             isPreviewMode: Boolean = false,
+            reason: InterventionReason = InterventionReason.ADULT_CONTENT,
+            tamperCategory: TamperAttemptCategory? = null,
+            nextDisableWindowLabel: String? = null,
         ): Intent = Intent(context.applicationContext, InterventionActivity::class.java).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -127,6 +147,9 @@ class InterventionActivity : ComponentActivity() {
             putExtra(EXTRA_SANITIZED_DOMAIN, sanitizedDomain)
             putExtra(EXTRA_DETECTION_SOURCE, source?.name)
             putExtra(EXTRA_IS_PREVIEW, isPreviewMode)
+            putExtra(EXTRA_INTERVENTION_REASON, reason.name)
+            putExtra(EXTRA_TAMPER_CATEGORY, tamperCategory?.name)
+            putExtra(EXTRA_NEXT_WINDOW_LABEL, nextDisableWindowLabel)
         }
     }
 }

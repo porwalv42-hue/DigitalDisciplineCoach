@@ -148,6 +148,9 @@ class InterventionViewModelTest {
         override suspend fun setProtectionEnabledFlag(enabled: Boolean, timestampEpochMillis: Long) {}
         override suspend fun setOnboardingCompleted(completed: Boolean) {}
         override suspend fun setDetectionEventRetentionDays(days: Int) {}
+        override suspend fun setStrictUninstallShieldEnabled(enabled: Boolean) {
+            flow.value = flow.value.copy(isStrictUninstallShieldEnabled = enabled)
+        }
         override suspend fun clearAllPreferences() {}
     }
 }

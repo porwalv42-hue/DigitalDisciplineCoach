@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -92,6 +93,7 @@ fun ProtectionRoute(
         onNavigateBack = onNavigateBack,
         onEnableProtection = viewModel::onEnableProtectionClicked,
         onStartDisableFlow = onNavigateToDisableFlow,
+        onStrictUninstallShieldToggled = viewModel::onStrictUninstallShieldToggled,
         onConfigureDeviceAdmin = {
             ProtectionSystemIntents.openDeviceAdminActivation(context)
         },
@@ -122,6 +124,7 @@ fun ProtectionScreen(
     onNavigateBack: () -> Unit,
     onEnableProtection: () -> Unit,
     onStartDisableFlow: () -> Unit,
+    onStrictUninstallShieldToggled: (Boolean) -> Unit,
     onConfigureDeviceAdmin: () -> Unit,
     onConfigureAccessibility: () -> Unit,
     onConfigureOverlay: () -> Unit,
@@ -228,6 +231,69 @@ fun ProtectionScreen(
                             subtitle = stringResource(id = R.string.protection_item_battery_subtitle),
                             isGranted = uiState.permissions.isBatteryOptimizationIgnored,
                             onClick = onConfigureBattery,
+                        )
+                    }
+                }
+            }
+
+            // Strict Uninstall & Settings Tamper Shield Section
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                CoachSectionHeader(title = stringResource(id = R.string.protection_section_uninstall_shield))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    val nextWindowFormatter = DateTimeFormatter.ofLocalizedDateTime(
+                        FormatStyle.MEDIUM,
+                        FormatStyle.SHORT,
+                    )
+                    val shieldNote = when {
+                        !uiState.permissions.isAccessibilityServiceEnabled ->
+                            stringResource(id = R.string.protection_shield_needs_accessibility_note)
+                        uiState.isStrictShieldLockedOn && uiState.disableWindowStatus != null ->
+                            stringResource(
+                                id = R.string.protection_shield_locked_note,
+                                uiState.disableWindowStatus.nextWindowStart.format(nextWindowFormatter),
+                            )
+                        else ->
+                            stringResource(id = R.string.protection_shield_standby_note)
+                    }
+
+                    Column(modifier = Modifier.padding(bottom = spacing.md)) {
+                        CoachInfoRow(
+                            title = stringResource(id = R.string.protection_shield_title),
+                            subtitle = stringResource(id = R.string.protection_shield_subtitle),
+                            iconRes = if (uiState.isStrictUninstallShieldEnabled) {
+                                R.drawable.ic_check_circle
+                            } else {
+                                R.drawable.ic_shield_calm
+                            },
+                            iconContentDescription = stringResource(id = R.string.cd_protection_icon),
+                            iconContainerColor = if (uiState.isStrictUninstallShieldEnabled) {
+                                extendedColors.calmSuccessContainer
+                            } else {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            },
+                            iconTint = if (uiState.isStrictUninstallShieldEnabled) {
+                                extendedColors.onCalmSuccessContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            },
+                            trailingContent = {
+                                Switch(
+                                    checked = uiState.isStrictUninstallShieldEnabled,
+                                    onCheckedChange = onStrictUninstallShieldToggled,
+                                    enabled = !uiState.isStrictShieldLockedOn,
+                                )
+                            },
+                        )
+
+                        Text(
+                            text = shieldNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = spacing.lg),
                         )
                     }
                 }
@@ -501,6 +567,7 @@ private fun ProtectionScreenLightPreview() {
             onNavigateBack = {},
             onEnableProtection = {},
             onStartDisableFlow = {},
+            onStrictUninstallShieldToggled = {},
             onConfigureDeviceAdmin = {},
             onConfigureAccessibility = {},
             onConfigureOverlay = {},
@@ -527,6 +594,7 @@ private fun ProtectionScreenDarkPreview() {
             onNavigateBack = {},
             onEnableProtection = {},
             onStartDisableFlow = {},
+            onStrictUninstallShieldToggled = {},
             onConfigureDeviceAdmin = {},
             onConfigureAccessibility = {},
             onConfigureOverlay = {},
